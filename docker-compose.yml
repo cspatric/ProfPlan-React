@@ -1,0 +1,12 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Valor lido do .env local; entra no bundle durante o build.
+        VITE_API_URL: ${VITE_API_URL}
+    image: react-profplan:latest
+    ports:
+      - "8080:80"
+    restart: unless-stopped
