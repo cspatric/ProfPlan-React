@@ -2,6 +2,9 @@ export type User = {
   id: string
   name: string
   email: string
+  profilePicture: string | null
+  role: string
+  status: string
 }
 
 export type LoginPayload = {
@@ -15,14 +18,14 @@ export type RegisterPayload = {
   password: string
 }
 
-export type AuthResponse = {
-  user: User
-  token: string
-}
-
-/** Contrato que qualquer adaptador de autenticacao precisa cumprir. */
+/**
+ * Contrato de autenticacao. A sessao vive num cookie HttpOnly, entao nenhum
+ * metodo devolve token: login/register apenas retornam o usuario e o cookie
+ * e definido pelo backend na resposta.
+ */
 export type AuthApi = {
-  login: (payload: LoginPayload) => Promise<AuthResponse>
-  register: (payload: RegisterPayload) => Promise<AuthResponse>
-  me: (token: string) => Promise<User>
+  login: (payload: LoginPayload) => Promise<User>
+  register: (payload: RegisterPayload) => Promise<User>
+  me: () => Promise<User>
+  logout: () => Promise<void>
 }

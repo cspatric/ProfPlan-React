@@ -3,31 +3,24 @@ import type { ReactNode } from 'react'
 import { authApi } from './api'
 import { AuthContext } from './auth-context'
 import type { AuthContextValue } from './auth-context'
-import { tokenStorage } from './token-storage'
 import type { LoginPayload, RegisterPayload, User } from './types'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [carregando, setCarregando] = useState(true)
 
-  // No boot, tenta reidratar a sessao a partir do token salvo.
-  // Um token invalido ou expirado e descartado silenciosamente.
+  // No boot, pergunta ao backend quem e o usuario da sessao atual.
+  // O cookie HttpOnly viaja sozinho; um 401 apenas significa "sem sessao".
   useEffect(() => {
-    const token = tokenStorage.get()
-    if (!token) {
-      setCarregando(false)
-      return
-    }
-
     let cancelado = false
 
     authApi
-      .me(token)
+      .me()
       .then((usuario) => {
         if (!cancelado) setUser(usuario)
       })
       .catch(() => {
-        tokenStorage.clear()
+        // sem sessao valida: segue deslogado
       })
       .finally(() => {
         if (!cancelado) setCarregando(false)
@@ -39,20 +32,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback(async (payload: LoginPayload) => {
-    const { user: usuario, token } = await authApi.login(payload)
-    tokenStorage.set(token)
-    setUser(usuario)
+    setUser(await authApi.login(payload))
   }, [])
 
   const register = useCallback(async (payload: RegisterPayload) => {
-    const { user: usuario, token } = await authApi.register(payload)
-    tokenStorage.set(token)
-    setUser(usuario)
+    setUser(await authApi.register(payload))
   }, [])
 
-  const logout = useCallback(() => {
-    tokenStorage.clear()
-    setUser(null)
+  const logout = useCallback(async () => {
+    // Limpa a sessao no servidor (o cookie HttpOnly nao pode ser apagado pelo
+    // JS). Mesmo que a chamada falhe, desconecta localmente.
+    try {
+      await authApi.logout()
+    } finally {
+      setUser(null)
+    }
   }, [])
 
   const valor = useMemo<AuthContextValue>(

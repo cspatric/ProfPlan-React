@@ -5,14 +5,14 @@ import type { AuthApi, User } from './types'
  * Adaptador em memoria, para desenvolver o front sem backend.
  * Ativado por VITE_AUTH_MOCK=true. Nao usar em producao.
  *
- * As contas sao persistidas no localStorage porque, sem isso, um reload
- * apagaria o cadastro e a restauracao de sessao falharia sempre.
+ * Contas e "sessao" ficam no localStorage. A sessao simula o cookie HttpOnly
+ * do backend real: guardamos apenas o e-mail logado, nunca uma senha ou token.
  */
 
 type ContaMock = User & { password: string }
 
 const CHAVE_CONTAS = 'mock:accounts'
-const PREFIXO_TOKEN = 'mock-token:'
+const CHAVE_SESSAO = 'mock:session-email'
 
 const atraso = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -39,11 +39,11 @@ export const mockAuthApi: AuthApi = {
 
     const conta = lerContas().find((c) => c.email === email.toLowerCase())
     if (!conta || conta.password !== password) {
-      throw new HttpError(401, 'E-mail ou senha invalidos')
+      throw new HttpError(401, 'Invalid email or password')
     }
 
-    const user = semSenha(conta)
-    return { user, token: `${PREFIXO_TOKEN}${user.id}` }
+    localStorage.setItem(CHAVE_SESSAO, conta.email)
+    return semSenha(conta)
   },
 
   async register({ name, email, password }) {
@@ -53,25 +53,36 @@ export const mockAuthApi: AuthApi = {
     const chave = email.toLowerCase()
 
     if (contas.some((c) => c.email === chave)) {
-      throw new HttpError(409, 'Ja existe uma conta com este e-mail')
+      throw new HttpError(409, 'Email already registered')
     }
 
-    const conta: ContaMock = { id: crypto.randomUUID(), name, email: chave, password }
+    const conta: ContaMock = {
+      id: crypto.randomUUID(),
+      name,
+      email: chave,
+      password,
+      profilePicture: null,
+      role: 'user',
+      status: 'active',
+    }
     gravarContas([...contas, conta])
+    localStorage.setItem(CHAVE_SESSAO, conta.email)
 
-    const user = semSenha(conta)
-    return { user, token: `${PREFIXO_TOKEN}${user.id}` }
+    return semSenha(conta)
   },
 
-  async me(token) {
+  async me() {
     await atraso(150)
 
-    if (!token.startsWith(PREFIXO_TOKEN)) throw new HttpError(401, 'Sessao invalida')
-
-    const id = token.slice(PREFIXO_TOKEN.length)
-    const conta = lerContas().find((c) => c.id === id)
+    const email = localStorage.getItem(CHAVE_SESSAO)
+    const conta = email ? lerContas().find((c) => c.email === email) : undefined
     if (!conta) throw new HttpError(401, 'Sessao invalida')
 
     return semSenha(conta)
+  },
+
+  async logout() {
+    await atraso(100)
+    localStorage.removeItem(CHAVE_SESSAO)
   },
 }
