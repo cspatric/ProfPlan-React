@@ -1,0 +1,27 @@
+#!/bin/sh
+# Valida o padrao de commit do Grupo Central: <tipo>/<descricao-kebab-case>
+# Apenas a primeira linha e validada; trailers e corpo sao livres.
+
+primeira_linha=$(head -n 1 "$1")
+
+# Commits gerados pelo proprio git (merge/revert) passam direto.
+case "$primeira_linha" in
+  "Merge "*|"Revert "*) exit 0 ;;
+esac
+
+padrao='^(docs|feat|fix|perf|refactor|style|test)/[a-z0-9]+(-[a-z0-9]+)*$'
+
+if ! printf '%s' "$primeira_linha" | grep -Eq "$padrao"; then
+  echo ""
+  echo "Commit rejeitado: mensagem fora do padrao do Grupo Central."
+  echo ""
+  echo "  Recebido: $primeira_linha"
+  echo "  Esperado: <tipo>/<descricao-da-mudanca>"
+  echo ""
+  echo "  Tipos: docs, feat, fix, perf, refactor, style, test"
+  echo "  Regras: minusculas, kebab-case, imperativo, sem ponto final"
+  echo ""
+  echo "  Exemplo: feat/criar-endpoint-de-pagamento"
+  echo ""
+  exit 1
+fi
