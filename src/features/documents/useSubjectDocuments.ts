@@ -1,74 +1,74 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { mensagemDeErro } from '@/lib/mensagem-de-erro'
+import { errorMessage } from '@/lib/error-message'
 import { documentsApi } from './api'
 import type { Document } from './types'
 
-const STATUS_EM_ANDAMENTO: Document['status'][] = ['pending', 'processing']
-const INTERVALO_POLL_MS = 3000
+const IN_PROGRESS_STATUSES: Document['status'][] = ['pending', 'processing']
+const POLL_INTERVAL_MS = 3000
 
 /**
- * Carrega os documentos de uma materia e reconsulta periodicamente enquanto
- * algum deles ainda esta pending/processing — a ingestao roda num worker
- * assincrono, entao o status muda sem nenhuma acao do usuario.
+ * Loads a subject's documents and re-fetches periodically while any of them
+ * is still pending/processing — ingestion runs in an async worker, so the
+ * status changes without any user action.
  */
 export function useSubjectDocuments(subjectId: string) {
   const [documents, setDocuments] = useState<Document[]>([])
-  const [carregando, setCarregando] = useState(true)
-  const [erro, setErro] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
 
-  const recarregar = useCallback(async () => {
-    const lista = await documentsApi.listBySubject(subjectId)
-    setDocuments(lista)
-    return lista
+  const reload = useCallback(async () => {
+    const list = await documentsApi.listBySubject(subjectId)
+    setDocuments(list)
+    return list
   }, [subjectId])
 
   useEffect(() => {
-    let cancelado = false
+    let cancelled = false
 
-    recarregar()
+    reload()
       .catch((e) => {
-        if (!cancelado) setErro(mensagemDeErro(e))
+        if (!cancelled) setError(errorMessage(e))
       })
       .finally(() => {
-        if (!cancelado) setCarregando(false)
+        if (!cancelled) setLoading(false)
       })
 
     return () => {
-      cancelado = true
+      cancelled = true
     }
-  }, [recarregar])
+  }, [reload])
 
-  // Poll enquanto houver documento em andamento.
-  const emAndamento = documents.some((d) => STATUS_EM_ANDAMENTO.includes(d.status))
-  const recarregarRef = useRef(recarregar)
-  recarregarRef.current = recarregar
+  // Poll while any document is still in progress.
+  const inProgress = documents.some((d) => IN_PROGRESS_STATUSES.includes(d.status))
+  const reloadRef = useRef(reload)
+  reloadRef.current = reload
 
   useEffect(() => {
-    if (!emAndamento) return
+    if (!inProgress) return
 
     const id = setInterval(() => {
-      recarregarRef.current().catch(() => {
-        // erro de polling e silencioso: a proxima tentativa tenta de novo
+      reloadRef.current().catch(() => {
+        // polling error is silent: the next attempt tries again
       })
-    }, INTERVALO_POLL_MS)
+    }, POLL_INTERVAL_MS)
 
     return () => clearInterval(id)
-  }, [emAndamento])
+  }, [inProgress])
 
   async function upload(payload: { title: string; file: File }) {
-    setErro(null)
-    setEnviando(true)
+    setError(null)
+    setUploading(true)
     try {
-      const documento = await documentsApi.upload({ subjectId, ...payload })
-      setDocuments((atual) => [...atual, documento])
+      const document = await documentsApi.upload({ subjectId, ...payload })
+      setDocuments((current) => [...current, document])
     } catch (e) {
-      setErro(mensagemDeErro(e))
+      setError(errorMessage(e))
       throw e
     } finally {
-      setEnviando(false)
+      setUploading(false)
     }
   }
 
-  return { documents, carregando, erro, enviando, upload }
+  return { documents, loading, error, uploading, upload }
 }

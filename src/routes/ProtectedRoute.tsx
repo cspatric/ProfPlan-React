@@ -1,20 +1,20 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
-import { TelaDeCarregamento } from '@/components/TelaDeCarregamento'
+import { LoadingScreen } from '@/components/LoadingScreen'
 
 /**
- * Bloqueia rotas privadas. Enquanto a sessao esta sendo restaurada nao
- * redireciona nada — senao um reload em rota protegida jogaria o usuario
- * autenticado para o login antes de o token ser validado.
+ * Blocks private routes. While the session is being restored, nothing
+ * redirects — otherwise a reload on a protected route would kick the
+ * authenticated user to login before the token is validated.
  */
 export function ProtectedRoute() {
-  const { autenticado, carregando } = useAuth()
+  const { isAuthenticated, loading } = useAuth()
   const location = useLocation()
 
-  if (carregando) return <TelaDeCarregamento />
+  if (loading) return <LoadingScreen />
 
-  if (!autenticado) {
-    // `state.from` permite voltar ao destino original apos o login.
+  if (!isAuthenticated) {
+    // `state.from` allows returning to the original destination after login.
     return <Navigate to="/login" replace state={{ from: location }} />
   }
 

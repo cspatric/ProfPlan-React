@@ -7,27 +7,27 @@ import type { LoginPayload, RegisterPayload, User } from './types'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  const [carregando, setCarregando] = useState(true)
+  const [loading, setLoading] = useState(true)
 
-  // No boot, pergunta ao backend quem e o usuario da sessao atual.
-  // O cookie HttpOnly viaja sozinho; um 401 apenas significa "sem sessao".
+  // On boot, ask the backend who the current session's user is.
+  // The HttpOnly cookie travels on its own; a 401 just means "no session".
   useEffect(() => {
-    let cancelado = false
+    let cancelled = false
 
     authApi
       .me()
-      .then((usuario) => {
-        if (!cancelado) setUser(usuario)
+      .then((loggedInUser) => {
+        if (!cancelled) setUser(loggedInUser)
       })
       .catch(() => {
-        // sem sessao valida: segue deslogado
+        // no valid session: stays logged out
       })
       .finally(() => {
-        if (!cancelado) setCarregando(false)
+        if (!cancelled) setLoading(false)
       })
 
     return () => {
-      cancelado = true
+      cancelled = true
     }
   }, [])
 
@@ -40,8 +40,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const logout = useCallback(async () => {
-    // Limpa a sessao no servidor (o cookie HttpOnly nao pode ser apagado pelo
-    // JS). Mesmo que a chamada falhe, desconecta localmente.
+    // Clears the session on the server (the HttpOnly cookie can't be
+    // cleared by JS). Even if the call fails, logs out locally.
     try {
       await authApi.logout()
     } finally {
@@ -49,17 +49,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const valor = useMemo<AuthContextValue>(
+  const value = useMemo<AuthContextValue>(
     () => ({
       user,
-      carregando,
-      autenticado: user !== null,
+      loading,
+      isAuthenticated: user !== null,
       login,
       register,
       logout,
     }),
-    [user, carregando, login, register, logout],
+    [user, loading, login, register, logout],
   )
 
-  return <AuthContext value={valor}>{children}</AuthContext>
+  return <AuthContext value={value}>{children}</AuthContext>
 }

@@ -1,52 +1,52 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 
-type ConteudoPainel = {
-  descricao: string
-  textoBotao: string
-  para: string
+type PanelContent = {
+  description: string
+  buttonText: string
+  to: string
 }
 
-// O painel lateral e o convite para a "outra" tela: quem esta no login
-// e convidado a criar conta, e vice-versa.
-const paineis: Record<string, ConteudoPainel> = {
+// The side panel is the invite to the "other" screen: whoever is on login
+// is invited to create an account, and vice versa.
+const panels: Record<string, PanelContent> = {
   '/login': {
-    descricao: 'Se você não tiver uma conta você pode criar uma agora mesmo',
-    textoBotao: 'Criar Conta',
-    para: '/register',
+    description: "If you don't have an account, you can create one right now",
+    buttonText: 'Create Account',
+    to: '/register',
   },
   '/register': {
-    descricao: 'Se você já tiver uma conta você pode entrar nela agora mesmo',
-    textoBotao: 'Entrar',
-    para: '/login',
+    description: 'If you already have an account, you can sign in right now',
+    buttonText: 'Sign In',
+    to: '/login',
   },
 }
 
 export function AuthLayout() {
   const { pathname } = useLocation()
-  const painel = paineis[pathname] ?? paineis['/login']
+  const panel = panels[pathname] ?? panels['/login']
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      {/* Painel de apresentacao */}
+      {/* Presentation panel */}
       <aside className="relative flex min-h-[45vh] flex-col items-center bg-indigo-500 px-6 py-10 text-white md:min-h-screen md:w-1/2">
-        {/* Absoluto para nao deslocar o bloco central, que fica de fato centralizado. */}
+        {/* Absolute so it doesn't shift the center block, which stays truly centered. */}
         <span className="absolute top-10 text-xl font-bold">ProfPlan</span>
 
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Ola, Professor</h2>
+          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Hello, Teacher</h2>
 
-          <p className="max-w-xs text-sm text-indigo-100">{painel.descricao}</p>
+          <p className="max-w-xs text-sm text-indigo-100">{panel.description}</p>
 
           <Link
-            to={painel.para}
+            to={panel.to}
             className="mt-2 inline-flex items-center justify-center rounded-lg bg-white px-8 py-2.5 text-sm font-bold text-indigo-600 transition hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            {painel.textoBotao}
+            {panel.buttonText}
           </Link>
         </div>
       </aside>
 
-      {/* Formulario */}
+      {/* Form */}
       <main className="flex flex-1 items-center justify-center bg-neutral-100 px-6 py-12">
         <div className="w-full max-w-xs">
           <Outlet />

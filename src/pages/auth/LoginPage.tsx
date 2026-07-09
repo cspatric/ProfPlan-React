@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/features/auth/useAuth'
-import { mensagemDeErro } from '@/lib/mensagem-de-erro'
+import { errorMessage } from '@/lib/error-message'
 
 type LocationState = { from?: { pathname: string } }
 
@@ -15,34 +15,34 @@ export function LoginPage() {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [erro, setErro] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const destino = (location.state as LocationState | null)?.from?.pathname ?? '/'
+  const destination = (location.state as LocationState | null)?.from?.pathname ?? '/'
 
-  async function aoEnviar(evento: FormEvent) {
-    evento.preventDefault()
-    setErro(null)
-    setEnviando(true)
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    setSubmitting(true)
 
     try {
       await login({ email, password })
-      navigate(destino, { replace: true })
+      navigate(destination, { replace: true })
     } catch (e) {
-      setErro(mensagemDeErro(e))
+      setError(errorMessage(e))
     } finally {
-      setEnviando(false)
+      setSubmitting(false)
     }
   }
 
   return (
     <>
       <header className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-neutral-600">Bem-vindo</h1>
-        <p className="mt-1 text-sm text-neutral-500">Entre com a sua conta</p>
+        <h1 className="text-3xl font-bold text-neutral-600">Welcome</h1>
+        <p className="mt-1 text-sm text-neutral-500">Sign in to your account</p>
       </header>
 
-      <form onSubmit={aoEnviar} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <Input
           label="Email:"
           type="email"
@@ -54,7 +54,7 @@ export function LoginPage() {
 
         <div className="flex flex-col gap-1.5">
           <Input
-            label="Senha:"
+            label="Password:"
             type="password"
             autoComplete="current-password"
             required
@@ -63,21 +63,21 @@ export function LoginPage() {
           />
 
           <Link
-            to="/recuperar-senha"
+            to="/forgot-password"
             className="self-end text-xs text-neutral-500 hover:text-indigo-600 hover:underline"
           >
-            Esqueci minha senha
+            Forgot my password
           </Link>
         </div>
 
-        {erro && (
+        {error && (
           <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {erro}
+            {error}
           </p>
         )}
 
-        <Button type="submit" loading={enviando} className="mt-2 w-full py-3">
-          Entrar
+        <Button type="submit" loading={submitting} className="mt-2 w-full py-3">
+          Sign In
         </Button>
       </form>
     </>

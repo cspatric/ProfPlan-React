@@ -2,7 +2,7 @@ import { http } from '@/lib/http'
 import type { AcademicItem, AcademicItemsApi } from './types'
 
 /**
- * Adaptador real. Endpoint (prefixado por VITE_API_URL, ex. /api/v1):
+ * Real adapter. Endpoint (prefixed by VITE_API_URL, e.g. /api/v1):
  *   GET /academic-items?module_id=&limit=&offset=  -> AcademicItemResponse[]
  */
 
@@ -17,7 +17,7 @@ type AcademicItemResponse = {
   } | null
 }
 
-function paraAcademicItem(a: AcademicItemResponse): AcademicItem {
+function toAcademicItem(a: AcademicItemResponse): AcademicItem {
   return {
     id: a.uuid,
     moduleId: a.module_id,
@@ -30,9 +30,9 @@ function paraAcademicItem(a: AcademicItemResponse): AcademicItem {
 
 export const httpAcademicItemsApi: AcademicItemsApi = {
   async listByModule(moduleId) {
-    const dados = await http<AcademicItemResponse[]>(
+    const data = await http<AcademicItemResponse[]>(
       `/academic-items?module_id=${moduleId}&limit=50&offset=0`,
     )
-    return dados.map(paraAcademicItem)
+    return data.map(toAcademicItem)
   },
 }

@@ -6,21 +6,21 @@ import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
 import { SubjectCard } from '@/features/subjects/components/SubjectCard'
 import { subjectsApi } from '@/features/subjects/api'
-import { mensagemDeErro } from '@/lib/mensagem-de-erro'
+import { errorMessage } from '@/lib/error-message'
 
-export function NovaMateriaPage() {
+export function NewSubjectPage() {
   const navigate = useNavigate()
 
   const [name, setName] = useState('')
   const [knowledgeArea, setKnowledgeArea] = useState('')
   const [description, setDescription] = useState('')
-  const [erro, setErro] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  async function aoEnviar(evento: FormEvent) {
-    evento.preventDefault()
-    setErro(null)
-    setEnviando(true)
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    setSubmitting(true)
 
     try {
       const subject = await subjectsApi.createSubject({
@@ -30,25 +30,25 @@ export function NovaMateriaPage() {
       })
       navigate(`/subjects/${subject.id}`)
     } catch (e) {
-      setErro(mensagemDeErro(e))
+      setError(errorMessage(e))
     } finally {
-      setEnviando(false)
+      setSubmitting(false)
     }
   }
 
   return (
     <div>
-      <h1 className="text-lg font-bold text-indigo-500">Criar Matéria</h1>
+      <h1 className="text-lg font-bold text-indigo-500">Create Subject</h1>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
         <form
-          onSubmit={aoEnviar}
+          onSubmit={handleSubmit}
           className="flex flex-col gap-4 rounded-lg bg-white p-5 shadow-sm"
           noValidate
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
-              label="Nome da matéria:"
+              label="Subject name:"
               required
               maxLength={255}
               value={name}
@@ -56,8 +56,8 @@ export function NovaMateriaPage() {
             />
 
             <Input
-              label="Área de conhecimento:"
-              placeholder="Ex.: STEM"
+              label="Knowledge area:"
+              placeholder="E.g.: STEM"
               maxLength={255}
               value={knowledgeArea}
               onChange={(e) => setKnowledgeArea(e.target.value)}
@@ -65,36 +65,36 @@ export function NovaMateriaPage() {
           </div>
 
           <Textarea
-            label="Descrição:"
+            label="Description:"
             rows={5}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
 
-          {erro && (
+          {error && (
             <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-              {erro}
+              {error}
             </p>
           )}
 
           <Button
             type="submit"
-            loading={enviando}
+            loading={submitting}
             disabled={!name.trim()}
             className="self-end px-6"
           >
-            Criar Matéria
+            Create Subject
           </Button>
         </form>
 
-        {/* Previa: como a materia vai aparecer em "My Subjects" */}
+        {/* Preview: how the subject will appear in "My Subjects" */}
         <aside>
-          <p className="mb-2 text-xs font-medium text-neutral-500">Prévia</p>
+          <p className="mb-2 text-xs font-medium text-neutral-500">Preview</p>
           <SubjectCard
             subject={{
-              id: 'previa',
-              name: name || 'Nome da matéria',
-              description: description || knowledgeArea || 'Descrição da matéria',
+              id: 'preview',
+              name: name || 'Subject name',
+              description: description || knowledgeArea || 'Subject description',
               knowledgeArea: knowledgeArea || null,
             }}
           />

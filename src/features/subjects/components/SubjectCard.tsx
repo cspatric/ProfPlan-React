@@ -9,7 +9,7 @@ export function SubjectCard({ subject }: { subject: Subject }) {
       </header>
 
       <div className="relative h-16">
-        {/* Miniatura sobrepondo a divisa entre o cabecalho e o corpo */}
+        {/* Thumbnail placeholder overlapping the header/body divide */}
         <div aria-hidden className="absolute -top-5 right-4 h-12 w-16 rounded bg-neutral-200" />
       </div>
     </article>

@@ -2,15 +2,15 @@ import { http } from '@/lib/http'
 import type { Subject, SubjectsApi } from './types'
 
 /**
- * Adaptador real. Endpoints (prefixados por VITE_API_URL, ex. /api/v1):
+ * Real adapter. Endpoints (prefixed by VITE_API_URL, e.g. /api/v1):
  *   GET  /subjects?limit=&offset=  -> SubjectResponse[]
  *   GET  /subjects/{id}            -> SubjectResponse
  *   POST /subjects                 -> SubjectResponse (201)
- * A sessao (cookie HttpOnly) e enviada automaticamente pelo http().
+ * The session (HttpOnly cookie) is sent automatically by http().
  *
- * O schema tambem aceita icon_id/color_id (UUIDs), mas o backend ainda nao
- * expoe um catalogo para resolve-los ("soft references, no target tables
- * yet" no model) — por isso o front nao os envia.
+ * The schema also accepts icon_id/color_id (UUIDs), but the backend doesn't
+ * expose a catalog to resolve them yet ("soft references, no target tables
+ * yet" in the model) — so the frontend doesn't send them.
  */
 
 type SubjectResponse = {
@@ -20,9 +20,9 @@ type SubjectResponse = {
   knowledge_area: string | null
 }
 
-const PAGINACAO = '?limit=50&offset=0'
+const PAGINATION = '?limit=50&offset=0'
 
-function paraSubject(s: SubjectResponse): Subject {
+function toSubject(s: SubjectResponse): Subject {
   return {
     id: s.uuid,
     name: s.name,
@@ -33,16 +33,16 @@ function paraSubject(s: SubjectResponse): Subject {
 
 export const httpSubjectsApi: SubjectsApi = {
   async listSubjects() {
-    const dados = await http<SubjectResponse[]>(`/subjects${PAGINACAO}`)
-    return dados.map(paraSubject)
+    const data = await http<SubjectResponse[]>(`/subjects${PAGINATION}`)
+    return data.map(toSubject)
   },
 
   async getSubject(id) {
-    return paraSubject(await http<SubjectResponse>(`/subjects/${id}`))
+    return toSubject(await http<SubjectResponse>(`/subjects/${id}`))
   },
 
   async createSubject(payload) {
-    return paraSubject(
+    return toSubject(
       await http<SubjectResponse>('/subjects', { method: 'POST', body: payload }),
     )
   },

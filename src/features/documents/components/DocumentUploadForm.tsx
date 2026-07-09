@@ -2,94 +2,94 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { EXTENSOES_ACEITAS, TAMANHO_MAXIMO_MB } from '../types'
+import { ACCEPTED_EXTENSIONS, MAX_SIZE_MB } from '../types'
 
-function validarArquivo(file: File): string | null {
-  const extensao = `.${file.name.split('.').pop()?.toLowerCase()}`
-  if (!EXTENSOES_ACEITAS.includes(extensao)) {
-    return `Formato não suportado. Use: ${EXTENSOES_ACEITAS.join(', ')}`
+function validateFile(file: File): string | null {
+  const extension = `.${file.name.split('.').pop()?.toLowerCase()}`
+  if (!ACCEPTED_EXTENSIONS.includes(extension)) {
+    return `Unsupported format. Use: ${ACCEPTED_EXTENSIONS.join(', ')}`
   }
-  if (file.size > TAMANHO_MAXIMO_MB * 1024 * 1024) {
-    return `Arquivo maior que ${TAMANHO_MAXIMO_MB} MB`
+  if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+    return `File larger than ${MAX_SIZE_MB} MB`
   }
   return null
 }
 
 export function DocumentUploadForm({
-  enviando,
-  onEnviar,
+  uploading,
+  onUpload,
 }: {
-  enviando: boolean
-  onEnviar: (payload: { title: string; file: File }) => Promise<void>
+  uploading: boolean
+  onUpload: (payload: { title: string; file: File }) => Promise<void>
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [title, setTitle] = useState('')
-  const [erro, setErro] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  function aoSelecionarArquivo(selecionado: File | null) {
-    setErro(null)
-    if (!selecionado) {
+  function handleSelectFile(selected: File | null) {
+    setError(null)
+    if (!selected) {
       setFile(null)
       return
     }
 
-    const problema = validarArquivo(selecionado)
-    if (problema) {
-      setErro(problema)
+    const problem = validateFile(selected)
+    if (problem) {
+      setError(problem)
       setFile(null)
       if (inputRef.current) inputRef.current.value = ''
       return
     }
 
-    setFile(selecionado)
-    // Pre-preenche o titulo com o nome do arquivo, sem a extensao.
-    if (!title) setTitle(selecionado.name.replace(/\.[^.]+$/, ''))
+    setFile(selected)
+    // Pre-fill the title with the file name, without the extension.
+    if (!title) setTitle(selected.name.replace(/\.[^.]+$/, ''))
   }
 
-  async function aoEnviar(evento: FormEvent) {
-    evento.preventDefault()
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
     if (!file) return
 
     try {
-      await onEnviar({ title: title || file.name, file })
+      await onUpload({ title: title || file.name, file })
       setFile(null)
       setTitle('')
       if (inputRef.current) inputRef.current.value = ''
     } catch {
-      // mensagem de erro ja e exposta pelo hook (via prop de erro na pagina)
+      // error message is already exposed by the hook (via the page's error prop)
     }
   }
 
   return (
-    <form onSubmit={aoEnviar} className="flex flex-col gap-3 rounded-lg bg-white p-5 shadow-sm">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-lg bg-white p-5 shadow-sm">
       <p className="text-xs font-medium text-neutral-500">
-        Anexar material para a IA usar como referência (RAG)
+        Attach reference material for the AI to use (RAG)
       </p>
 
       <label
-        htmlFor="documento-arquivo"
+        htmlFor="document-file"
         className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-neutral-300 px-4 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40"
       >
         <span className="text-sm font-medium text-neutral-700">
-          {file ? file.name : 'Clique para escolher um arquivo'}
+          {file ? file.name : 'Click to choose a file'}
         </span>
         <span className="text-xs text-neutral-400">
-          {EXTENSOES_ACEITAS.join(', ')} · até {TAMANHO_MAXIMO_MB} MB
+          {ACCEPTED_EXTENSIONS.join(', ')} · up to {MAX_SIZE_MB} MB
         </span>
       </label>
       <input
         ref={inputRef}
-        id="documento-arquivo"
+        id="document-file"
         type="file"
-        accept={EXTENSOES_ACEITAS.join(',')}
+        accept={ACCEPTED_EXTENSIONS.join(',')}
         className="sr-only"
-        onChange={(e) => aoSelecionarArquivo(e.target.files?.[0] ?? null)}
+        onChange={(e) => handleSelectFile(e.target.files?.[0] ?? null)}
       />
 
       {file && (
         <Input
-          label="Título do documento:"
+          label="Document title:"
           required
           maxLength={255}
           value={title}
@@ -97,14 +97,14 @@ export function DocumentUploadForm({
         />
       )}
 
-      {erro && (
+      {error && (
         <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-          {erro}
+          {error}
         </p>
       )}
 
-      <Button type="submit" loading={enviando} disabled={!file} className="self-end px-6">
-        Enviar
+      <Button type="submit" loading={uploading} disabled={!file} className="self-end px-6">
+        Upload
       </Button>
     </form>
   )

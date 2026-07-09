@@ -2,9 +2,9 @@ import { http } from '@/lib/http'
 import type { Plan, PlanCreatePayload, PlansApi } from './types'
 
 /**
- * Adaptador real. Endpoints (prefixados por VITE_API_URL, ex. /api/v1):
+ * Real adapter. Endpoints (prefixed by VITE_API_URL, e.g. /api/v1):
  *   GET  /plans?limit=&offset=  -> PlanResponse[]
- *   POST /plans                 -> PlanResponse (201, ja dispara o planejador de IA)
+ *   POST /plans                 -> PlanResponse (201, already triggers the AI planner)
  */
 
 type PlanResponse = {
@@ -16,7 +16,7 @@ type PlanResponse = {
   class_per_week: number
 }
 
-function paraPlan(p: PlanResponse): Plan {
+function toPlan(p: PlanResponse): Plan {
   return {
     id: p.uuid,
     subjectId: p.subject_id,
@@ -29,11 +29,11 @@ function paraPlan(p: PlanResponse): Plan {
 
 export const httpPlansApi: PlansApi = {
   async list() {
-    const dados = await http<PlanResponse[]>('/plans?limit=50&offset=0')
-    return dados.map(paraPlan)
+    const data = await http<PlanResponse[]>('/plans?limit=50&offset=0')
+    return data.map(toPlan)
   },
 
   async create(payload: PlanCreatePayload) {
-    return paraPlan(await http<PlanResponse>('/plans', { method: 'POST', body: payload }))
+    return toPlan(await http<PlanResponse>('/plans', { method: 'POST', body: payload }))
   },
 }

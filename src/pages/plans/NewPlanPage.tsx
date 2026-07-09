@@ -7,9 +7,9 @@ import { Textarea } from '@/components/ui/Textarea'
 import { PlanCard } from '@/features/plans/components/PlanCard'
 import { plansApi } from '@/features/plans/api'
 import { useSubject } from '@/features/subjects/useSubject'
-import { mensagemDeErro } from '@/lib/mensagem-de-erro'
+import { errorMessage } from '@/lib/error-message'
 
-export function NovoPlanoPage() {
+export function NewPlanPage() {
   const { id } = useParams<{ id: string }>()
   const subjectId = id ?? ''
   const navigate = useNavigate()
@@ -21,18 +21,18 @@ export function NovoPlanoPage() {
   const [classDuration, setClassDuration] = useState('')
   const [classPerWeek, setClassPerWeek] = useState('')
   const [input, setInput] = useState('')
-  const [erro, setErro] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const pronto = Boolean(startsAt && endsAt && classDuration && classPerWeek)
+  const ready = Boolean(startsAt && endsAt && classDuration && classPerWeek)
 
-  async function aoEnviar(evento: FormEvent) {
-    evento.preventDefault()
-    setErro(null)
-    setEnviando(true)
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    setSubmitting(true)
 
     try {
-      const plano = await plansApi.create({
+      const plan = await plansApi.create({
         subject_id: subjectId,
         starts_at: startsAt,
         ends_at: endsAt,
@@ -40,11 +40,11 @@ export function NovoPlanoPage() {
         class_per_week: Number(classPerWeek),
         input: input.trim() || undefined,
       })
-      navigate(`/subjects/${plano.subjectId}`)
+      navigate(`/subjects/${plan.subjectId}`)
     } catch (e) {
-      setErro(mensagemDeErro(e))
+      setError(errorMessage(e))
     } finally {
-      setEnviando(false)
+      setSubmitting(false)
     }
   }
 
@@ -54,20 +54,20 @@ export function NovoPlanoPage() {
         to={`/subjects/${subjectId}`}
         className="text-xs text-neutral-500 hover:text-indigo-600 hover:underline"
       >
-        ← {subject?.name ?? 'Matéria'}
+        ← {subject?.name ?? 'Subject'}
       </Link>
 
-      <h1 className="mt-1 text-lg font-bold text-indigo-500">Criar Plano</h1>
+      <h1 className="mt-1 text-lg font-bold text-indigo-500">Create Plan</h1>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
         <form
-          onSubmit={aoEnviar}
+          onSubmit={handleSubmit}
           className="flex flex-col gap-4 rounded-lg bg-white p-5 shadow-sm"
           noValidate
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
-              label="Data de início:"
+              label="Start date:"
               type="date"
               required
               value={startsAt}
@@ -75,7 +75,7 @@ export function NovoPlanoPage() {
             />
 
             <Input
-              label="Data de término:"
+              label="End date:"
               type="date"
               required
               value={endsAt}
@@ -83,7 +83,7 @@ export function NovoPlanoPage() {
             />
 
             <Input
-              label="Duração da aula (min):"
+              label="Class duration (min):"
               type="number"
               min={1}
               required
@@ -92,7 +92,7 @@ export function NovoPlanoPage() {
             />
 
             <Input
-              label="Aulas por semana:"
+              label="Classes per week:"
               type="number"
               min={1}
               required
@@ -102,37 +102,37 @@ export function NovoPlanoPage() {
           </div>
 
           <Textarea
-            label="Instruções para a IA (opcional):"
-            placeholder="Ex.: crie um plano sobre fotossíntese com conteúdos semanais, uma atividade prática e uma prova ao final"
+            label="Instructions for the AI (optional):"
+            placeholder="E.g.: create a plan about photosynthesis with weekly content, one hands-on activity and a final test"
             rows={5}
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />
 
-          {erro && (
+          {error && (
             <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-              {erro}
+              {error}
             </p>
           )}
 
-          <Button type="submit" loading={enviando} disabled={!pronto} className="self-end px-6">
-            Criar Plano
+          <Button type="submit" loading={submitting} disabled={!ready} className="self-end px-6">
+            Create Plan
           </Button>
         </form>
 
-        {/* Previa: como o plano vai aparecer em "Meus Planos de Estudo" */}
+        {/* Preview: how the plan will appear in "My Study Plans" */}
         <aside>
-          <p className="mb-2 text-xs font-medium text-neutral-500">Prévia</p>
+          <p className="mb-2 text-xs font-medium text-neutral-500">Preview</p>
           <PlanCard
-            plano={{
-              id: 'previa',
+            plan={{
+              id: 'preview',
               subjectId,
               startsAt: startsAt || new Date().toISOString().slice(0, 10),
               endsAt: endsAt || new Date().toISOString().slice(0, 10),
               classDurationMinutes: Number(classDuration) || 0,
               classPerWeek: Number(classPerWeek) || 0,
             }}
-            indice={0}
+            index={0}
           />
         </aside>
       </div>

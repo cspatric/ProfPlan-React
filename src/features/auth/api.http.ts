@@ -2,16 +2,16 @@ import { http } from '@/lib/http'
 import type { AuthApi, LoginPayload, RegisterPayload, User } from './types'
 
 /**
- * Adaptador real. Endpoints (prefixados por VITE_API_URL, ex. /api/v1):
- *   POST /auth/register  { name, email, password }  -> UserResponse (201, seta cookies)
- *   POST /auth/login     { email, password }         -> UserResponse (seta cookies)
+ * Real adapter. Endpoints (prefixed by VITE_API_URL, e.g. /api/v1):
+ *   POST /auth/register  { name, email, password }  -> UserResponse (201, sets cookies)
+ *   POST /auth/login     { email, password }         -> UserResponse (sets cookies)
  *   GET  /auth/me                                     -> UserResponse
- *   POST /auth/logout                                 -> { detail } (limpa cookies)
+ *   POST /auth/logout                                 -> { detail } (clears cookies)
  *
- * A sessao e mantida por cookie HttpOnly; o http() envia credenciais sempre.
+ * The session is kept via an HttpOnly cookie; http() always sends credentials.
  */
 
-// Formato cru do backend (FastAPI/Pydantic).
+// Raw backend shape (FastAPI/Pydantic).
 type UserResponse = {
   uuid: string
   name: string
@@ -21,28 +21,28 @@ type UserResponse = {
   status: string
 }
 
-function paraUser(resposta: UserResponse): User {
+function toUser(response: UserResponse): User {
   return {
-    id: resposta.uuid,
-    name: resposta.name,
-    email: resposta.email,
-    profilePicture: resposta.profile_picture,
-    role: resposta.role,
-    status: resposta.status,
+    id: response.uuid,
+    name: response.name,
+    email: response.email,
+    profilePicture: response.profile_picture,
+    role: response.role,
+    status: response.status,
   }
 }
 
 export const httpAuthApi: AuthApi = {
   async login(payload: LoginPayload) {
-    return paraUser(await http<UserResponse>('/auth/login', { method: 'POST', body: payload }))
+    return toUser(await http<UserResponse>('/auth/login', { method: 'POST', body: payload }))
   },
 
   async register(payload: RegisterPayload) {
-    return paraUser(await http<UserResponse>('/auth/register', { method: 'POST', body: payload }))
+    return toUser(await http<UserResponse>('/auth/register', { method: 'POST', body: payload }))
   },
 
   async me() {
-    return paraUser(await http<UserResponse>('/auth/me'))
+    return toUser(await http<UserResponse>('/auth/me'))
   },
 
   async logout() {

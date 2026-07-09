@@ -4,9 +4,9 @@ import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/features/auth/useAuth'
-import { mensagemDeErro } from '@/lib/mensagem-de-erro'
+import { errorMessage } from '@/lib/error-message'
 
-const MIN_SENHA = 8
+const MIN_PASSWORD = 8
 
 export function RegisterPage() {
   const { register } = useAuth()
@@ -15,45 +15,45 @@ export function RegisterPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [confirmacao, setConfirmacao] = useState('')
-  const [erro, setErro] = useState<string | null>(null)
-  const [enviando, setEnviando] = useState(false)
+  const [confirmation, setConfirmation] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  // Validacao de campo so aparece depois que o usuario digitou algo,
-  // para o formulario nao nascer coberto de vermelho.
-  const erroSenha =
-    password && password.length < MIN_SENHA ? `Mínimo de ${MIN_SENHA} caracteres` : undefined
-  const erroConfirmacao =
-    confirmacao && confirmacao !== password ? 'As senhas não coincidem' : undefined
-  const podeEnviar = name && email && password.length >= MIN_SENHA && confirmacao === password
+  // Field validation only shows up after the user has typed something,
+  // so the form doesn't start out covered in red.
+  const passwordError =
+    password && password.length < MIN_PASSWORD ? `At least ${MIN_PASSWORD} characters` : undefined
+  const confirmationError =
+    confirmation && confirmation !== password ? 'Passwords do not match' : undefined
+  const canSubmit = name && email && password.length >= MIN_PASSWORD && confirmation === password
 
-  async function aoEnviar(evento: FormEvent) {
-    evento.preventDefault()
-    if (!podeEnviar) return
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (!canSubmit) return
 
-    setErro(null)
-    setEnviando(true)
+    setError(null)
+    setSubmitting(true)
 
     try {
       await register({ name, email, password })
       navigate('/', { replace: true })
     } catch (e) {
-      setErro(mensagemDeErro(e))
+      setError(errorMessage(e))
     } finally {
-      setEnviando(false)
+      setSubmitting(false)
     }
   }
 
   return (
     <>
       <header className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-neutral-600">Bem-vindo</h1>
-        <p className="mt-1 text-sm text-neutral-500">Crie a sua conta</p>
+        <h1 className="text-3xl font-bold text-neutral-600">Welcome</h1>
+        <p className="mt-1 text-sm text-neutral-500">Create your account</p>
       </header>
 
-      <form onSubmit={aoEnviar} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <Input
-          label="Nome:"
+          label="Name:"
           autoComplete="name"
           required
           value={name}
@@ -70,38 +70,38 @@ export function RegisterPage() {
         />
 
         <Input
-          label="Senha:"
+          label="Password:"
           type="password"
           autoComplete="new-password"
           required
           value={password}
-          error={erroSenha}
+          error={passwordError}
           onChange={(e) => setPassword(e.target.value)}
         />
 
         <Input
-          label="Confirme a senha:"
+          label="Confirm password:"
           type="password"
           autoComplete="new-password"
           required
-          value={confirmacao}
-          error={erroConfirmacao}
-          onChange={(e) => setConfirmacao(e.target.value)}
+          value={confirmation}
+          error={confirmationError}
+          onChange={(e) => setConfirmation(e.target.value)}
         />
 
-        {erro && (
+        {error && (
           <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {erro}
+            {error}
           </p>
         )}
 
         <Button
           type="submit"
-          loading={enviando}
-          disabled={!podeEnviar}
+          loading={submitting}
+          disabled={!canSubmit}
           className="mt-2 w-full py-3"
         >
-          Criar conta
+          Create Account
         </Button>
       </form>
     </>

@@ -1,9 +1,9 @@
-export function TelaDeCarregamento() {
+export function LoadingScreen() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50">
       <div
         role="status"
-        aria-label="Carregando"
+        aria-label="Loading"
         className="size-8 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600"
       />
     </div>

@@ -2,87 +2,88 @@ import { HttpError } from '@/lib/http'
 import type { AuthApi, User } from './types'
 
 /**
- * Adaptador em memoria, para desenvolver o front sem backend.
- * Ativado por VITE_AUTH_MOCK=true. Nao usar em producao.
+ * In-memory adapter, for developing the frontend without a backend.
+ * Enabled by VITE_AUTH_MOCK=true. Do not use in production.
  *
- * Contas e "sessao" ficam no localStorage. A sessao simula o cookie HttpOnly
- * do backend real: guardamos apenas o e-mail logado, nunca uma senha ou token.
+ * Accounts and "session" live in localStorage. The session simulates the
+ * real backend's HttpOnly cookie: we only store the logged-in email, never
+ * a password or token.
  */
 
-type ContaMock = User & { password: string }
+type MockAccount = User & { password: string }
 
-const CHAVE_CONTAS = 'mock:accounts'
-const CHAVE_SESSAO = 'mock:session-email'
+const ACCOUNTS_KEY = 'mock:accounts'
+const SESSION_KEY = 'mock:session-email'
 
-const atraso = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms))
+const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms))
 
-function lerContas(): ContaMock[] {
+function readAccounts(): MockAccount[] {
   try {
-    const bruto = localStorage.getItem(CHAVE_CONTAS)
-    return bruto ? (JSON.parse(bruto) as ContaMock[]) : []
+    const raw = localStorage.getItem(ACCOUNTS_KEY)
+    return raw ? (JSON.parse(raw) as MockAccount[]) : []
   } catch {
     return []
   }
 }
 
-function gravarContas(contas: ContaMock[]) {
-  localStorage.setItem(CHAVE_CONTAS, JSON.stringify(contas))
+function writeAccounts(accounts: MockAccount[]) {
+  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts))
 }
 
-function semSenha({ password: _password, ...user }: ContaMock): User {
+function withoutPassword({ password: _password, ...user }: MockAccount): User {
   return user
 }
 
 export const mockAuthApi: AuthApi = {
   async login({ email, password }) {
-    await atraso()
+    await delay()
 
-    const conta = lerContas().find((c) => c.email === email.toLowerCase())
-    if (!conta || conta.password !== password) {
+    const account = readAccounts().find((a) => a.email === email.toLowerCase())
+    if (!account || account.password !== password) {
       throw new HttpError(401, 'Invalid email or password')
     }
 
-    localStorage.setItem(CHAVE_SESSAO, conta.email)
-    return semSenha(conta)
+    localStorage.setItem(SESSION_KEY, account.email)
+    return withoutPassword(account)
   },
 
   async register({ name, email, password }) {
-    await atraso()
+    await delay()
 
-    const contas = lerContas()
-    const chave = email.toLowerCase()
+    const accounts = readAccounts()
+    const key = email.toLowerCase()
 
-    if (contas.some((c) => c.email === chave)) {
+    if (accounts.some((a) => a.email === key)) {
       throw new HttpError(409, 'Email already registered')
     }
 
-    const conta: ContaMock = {
+    const account: MockAccount = {
       id: crypto.randomUUID(),
       name,
-      email: chave,
+      email: key,
       password,
       profilePicture: null,
       role: 'user',
       status: 'active',
     }
-    gravarContas([...contas, conta])
-    localStorage.setItem(CHAVE_SESSAO, conta.email)
+    writeAccounts([...accounts, account])
+    localStorage.setItem(SESSION_KEY, account.email)
 
-    return semSenha(conta)
+    return withoutPassword(account)
   },
 
   async me() {
-    await atraso(150)
+    await delay(150)
 
-    const email = localStorage.getItem(CHAVE_SESSAO)
-    const conta = email ? lerContas().find((c) => c.email === email) : undefined
-    if (!conta) throw new HttpError(401, 'Sessao invalida')
+    const email = localStorage.getItem(SESSION_KEY)
+    const account = email ? readAccounts().find((a) => a.email === email) : undefined
+    if (!account) throw new HttpError(401, 'Invalid session')
 
-    return semSenha(conta)
+    return withoutPassword(account)
   },
 
   async logout() {
-    await atraso(100)
-    localStorage.removeItem(CHAVE_SESSAO)
+    await delay(100)
+    localStorage.removeItem(SESSION_KEY)
   },
 }

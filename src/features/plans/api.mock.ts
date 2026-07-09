@@ -1,14 +1,14 @@
 import type { Plan, PlansApi } from './types'
 
 /**
- * Dados para desenvolver sem backend. Ativado por VITE_AUTH_MOCK=true.
- * Planos criados pelo usuario sao persistidos no localStorage, para que a
- * navegacao de volta a materia (apos "Criar Plano") encontre os dados.
+ * Data for developing without a backend. Enabled by VITE_AUTH_MOCK=true.
+ * Plans created by the user are persisted in localStorage, so navigating
+ * back to the subject (after "Create Plan") finds the data.
  */
 
-const CHAVE = 'mock:plans'
+const STORAGE_KEY = 'mock:plans'
 
-const atraso = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms))
+const delay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const SEED: Plan[] = [
   {
@@ -37,28 +37,28 @@ const SEED: Plan[] = [
   },
 ]
 
-function lerPlans(): Plan[] {
+function readPlans(): Plan[] {
   try {
-    const bruto = localStorage.getItem(CHAVE)
-    return bruto ? (JSON.parse(bruto) as Plan[]) : SEED
+    const raw = localStorage.getItem(STORAGE_KEY)
+    return raw ? (JSON.parse(raw) as Plan[]) : SEED
   } catch {
     return SEED
   }
 }
 
-function gravarPlans(plans: Plan[]) {
-  localStorage.setItem(CHAVE, JSON.stringify(plans))
+function writePlans(plans: Plan[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(plans))
 }
 
 export const mockPlansApi: PlansApi = {
   async list() {
-    await atraso()
-    return lerPlans()
+    await delay()
+    return readPlans()
   },
 
   async create(payload) {
-    await atraso()
-    const plano: Plan = {
+    await delay()
+    const plan: Plan = {
       id: crypto.randomUUID(),
       subjectId: payload.subject_id,
       startsAt: payload.starts_at,
@@ -66,7 +66,7 @@ export const mockPlansApi: PlansApi = {
       classDurationMinutes: payload.class_duration,
       classPerWeek: payload.class_per_week,
     }
-    gravarPlans([...lerPlans(), plano])
-    return plano
+    writePlans([...readPlans(), plan])
+    return plan
   },
 }

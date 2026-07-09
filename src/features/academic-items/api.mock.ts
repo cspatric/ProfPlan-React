@@ -1,14 +1,14 @@
 import type { AcademicItem, AcademicItemsApi } from './types'
 
-/** Dados estaticos para desenvolver sem backend. Ativado por VITE_AUTH_MOCK=true. */
+/** Static data for developing without a backend. Enabled by VITE_AUTH_MOCK=true. */
 
-const atraso = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms))
+const delay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const SEED: AcademicItem[] = [
   {
     id: 'ai1',
     moduleId: 'm1',
-    title: 'Resumo teórico',
+    title: 'Theory Summary',
     description: null,
     appliesAt: '2026-02-10',
     isGraded: false,
@@ -16,7 +16,7 @@ const SEED: AcademicItem[] = [
   {
     id: 'ai2',
     moduleId: 'm1',
-    title: 'Prova 1',
+    title: 'Exam 1',
     description: null,
     appliesAt: '2026-02-24',
     isGraded: true,
@@ -25,7 +25,7 @@ const SEED: AcademicItem[] = [
 
 export const mockAcademicItemsApi: AcademicItemsApi = {
   async listByModule(moduleId) {
-    await atraso()
+    await delay()
     return SEED.filter((a) => a.moduleId === moduleId)
   },
 }

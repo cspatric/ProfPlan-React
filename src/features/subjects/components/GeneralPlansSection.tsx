@@ -3,23 +3,23 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import type { Plan } from '@/features/plans/types'
 import { TeachingPlanCard } from './TeachingPlanCard'
 
-/** Faixa "Geral": os planos de ensino mais recentes do usuario, entre materias. */
-export function PlanosGeraisSection({
-  planos,
-  carregando,
+/** "General" strip: the user's most recent teaching plans, across subjects. */
+export function GeneralPlansSection({
+  plans,
+  loading,
 }: {
-  planos: Plan[]
-  carregando: boolean
+  plans: Plan[]
+  loading: boolean
 }) {
   return (
     <section>
-      <SectionTitle>Geral</SectionTitle>
+      <SectionTitle>General</SectionTitle>
 
-      {/* A faixa rola na horizontal quando os planos nao cabem. */}
+      {/* The strip scrolls horizontally when the plans don't fit. */}
       <div className="mt-3 flex gap-4 overflow-x-auto pb-2">
-        {carregando
+        {loading
           ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-22 w-64 shrink-0" />)
-          : planos.map((plano) => <TeachingPlanCard key={plano.id} plano={plano} />)}
+          : plans.map((plan) => <TeachingPlanCard key={plan.id} plan={plan} />)}
       </div>
     </section>
   )

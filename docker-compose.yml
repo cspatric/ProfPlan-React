@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        # Valor lido do .env local; entra no bundle durante o build.
+        # Value read from the local .env; goes into the bundle during the build.
         VITE_API_URL: ${VITE_API_URL}
     image: react-profplan:latest
     ports:

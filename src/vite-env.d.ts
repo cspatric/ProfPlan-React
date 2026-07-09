@@ -2,7 +2,7 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_URL: string
-  /** Quando 'true', a autenticacao usa um adaptador em memoria (sem backend). */
+  /** When 'true', authentication uses an in-memory adapter (no backend). */
   readonly VITE_AUTH_MOCK?: string
 }
 

@@ -1,0 +1,82 @@
+name: Grupo Central Standards
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  branch:
+    name: Branch name
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate <type>-<description>
+        run: |
+          name="${{ github.head_ref || github.ref_name }}"
+          pattern='^(docs|feat|fix|perf|refactor|style|test)-[a-z0-9]+(-[a-z0-9]+)*$'
+          if ! printf '%s' "$name" | grep -Eq "$pattern"; then
+            echo "::error::Branch '$name' doesn't match the pattern. Expected: <type>-<task-description>"
+            echo "Types: docs, feat, fix, perf, refactor, style, test"
+            exit 1
+          fi
+          echo "Branch '$name' ok."
+
+  commits:
+    name: Commit messages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate <type>/<description> in each commit
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            range="origin/${{ github.base_ref }}..HEAD"
+          else
+            range="${{ github.event.before }}..HEAD"
+            # New branch push: 'before' is a zeroed sha.
+            case "${{ github.event.before }}" in
+              0000000*) range="HEAD~0..HEAD" ;;
+            esac
+          fi
+
+          pattern='^(docs|feat|fix|perf|refactor|style|test)/[a-z0-9]+(-[a-z0-9]+)*$'
+          failed=0
+
+          while IFS= read -r msg; do
+            [ -z "$msg" ] && continue
+            case "$msg" in
+              "Merge "*|"Revert "*) continue ;;
+            esac
+            if ! printf '%s' "$msg" | grep -Eq "$pattern"; then
+              echo "::error::Commit doesn't match the pattern: $msg"
+              failed=1
+            else
+              echo "ok: $msg"
+            fi
+          done <<< "$(git log --format=%s "$range" 2>/dev/null || true)"
+
+          if [ "$failed" -eq 1 ]; then
+            echo "Expected: <type>/<description-of-the-change> (lowercase, kebab-case, no trailing period)"
+            exit 1
+          fi
+
+  pr-title:
+    name: Pull Request title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate "<Type>: <description> - #<task-code>"
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(Docs|Feat|Fix|Perf|Refactor|Style|Test): .+ - #[0-9]+$'
+          if ! printf '%s' "$TITLE" | grep -Eq "$pattern"; then
+            echo "::error::PR title doesn't match the pattern: $TITLE"
+            echo "Expected: <Type>: <description of the change> - #<task-code>"
+            echo "Example: Feat: Create recurring payment flow - #456"
+            exit 1
+          fi
+          echo "Title ok: $TITLE"

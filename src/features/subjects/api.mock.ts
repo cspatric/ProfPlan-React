@@ -2,12 +2,12 @@ import { HttpError } from '@/lib/http'
 import type { Subject, SubjectsApi } from './types'
 
 /**
- * Dados em memoria para desenvolver sem backend. Ativado por VITE_AUTH_MOCK=true.
- * Materias criadas pelo usuario sao persistidas no localStorage, para que a
- * navegacao ate a pagina de detalhe (apos "Criar Materia") encontre os dados.
+ * In-memory data for developing without a backend. Enabled by VITE_AUTH_MOCK=true.
+ * Subjects created by the user are persisted in localStorage, so navigating
+ * to the detail page (after "Create Subject") finds the data.
  */
 
-const CHAVE = 'mock:subjects'
+const STORAGE_KEY = 'mock:subjects'
 
 const SEED: Subject[] = [
   { id: '1', name: 'Mathematic', description: 'Mathematic Class', knowledgeArea: 'STEM' },
@@ -15,43 +15,43 @@ const SEED: Subject[] = [
   { id: '3', name: 'Sports', description: 'Sports Class', knowledgeArea: null },
 ]
 
-const atraso = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms))
+const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms))
 
-function lerSubjects(): Subject[] {
+function readSubjects(): Subject[] {
   try {
-    const bruto = localStorage.getItem(CHAVE)
-    return bruto ? (JSON.parse(bruto) as Subject[]) : SEED
+    const raw = localStorage.getItem(STORAGE_KEY)
+    return raw ? (JSON.parse(raw) as Subject[]) : SEED
   } catch {
     return SEED
   }
 }
 
-function gravarSubjects(subjects: Subject[]) {
-  localStorage.setItem(CHAVE, JSON.stringify(subjects))
+function writeSubjects(subjects: Subject[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(subjects))
 }
 
 export const mockSubjectsApi: SubjectsApi = {
   async listSubjects() {
-    await atraso()
-    return lerSubjects()
+    await delay()
+    return readSubjects()
   },
 
   async getSubject(id) {
-    await atraso(150)
-    const subject = lerSubjects().find((s) => s.id === id)
-    if (!subject) throw new HttpError(404, 'Matéria não encontrada')
+    await delay(150)
+    const subject = readSubjects().find((s) => s.id === id)
+    if (!subject) throw new HttpError(404, 'Subject not found')
     return subject
   },
 
   async createSubject(payload) {
-    await atraso()
+    await delay()
     const subject: Subject = {
       id: crypto.randomUUID(),
       name: payload.name,
       description: payload.description ?? '',
       knowledgeArea: payload.knowledge_area ?? null,
     }
-    gravarSubjects([...lerSubjects(), subject])
+    writeSubjects([...readSubjects(), subject])
     return subject
   },
 }

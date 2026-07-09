@@ -2,10 +2,10 @@ import { http, httpUpload } from '@/lib/http'
 import type { Document, DocumentsApi, IngestionStatus } from './types'
 
 /**
- * Adaptador real. Endpoints (prefixados por VITE_API_URL, ex. /api/v1):
+ * Real adapter. Endpoints (prefixed by VITE_API_URL, e.g. /api/v1):
  *   POST /documents                    -> DocumentResponse (202, multipart: subject_id, title, file)
  *   GET  /documents?subject_id={id}    -> DocumentResponse[]
- * A sessao (cookie HttpOnly) e enviada automaticamente.
+ * The session (HttpOnly cookie) is sent automatically.
  */
 
 type DocumentResponse = {
@@ -15,14 +15,14 @@ type DocumentResponse = {
   ingestion_status: IngestionStatus
 }
 
-function paraDocument(d: DocumentResponse): Document {
+function toDocument(d: DocumentResponse): Document {
   return { id: d.uuid, subjectId: d.subject_id, title: d.title, status: d.ingestion_status }
 }
 
 export const httpDocumentsApi: DocumentsApi = {
   async listBySubject(subjectId) {
-    const dados = await http<DocumentResponse[]>(`/documents?subject_id=${subjectId}`)
-    return dados.map(paraDocument)
+    const data = await http<DocumentResponse[]>(`/documents?subject_id=${subjectId}`)
+    return data.map(toDocument)
   },
 
   async upload({ subjectId, title, file }) {
@@ -31,6 +31,6 @@ export const httpDocumentsApi: DocumentsApi = {
     form.set('title', title)
     form.set('file', file)
 
-    return paraDocument(await httpUpload<DocumentResponse>('/documents', form))
+    return toDocument(await httpUpload<DocumentResponse>('/documents', form))
   },
 }

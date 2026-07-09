@@ -2,6 +2,6 @@ import { httpDocumentsApi } from './api.http'
 import { mockDocumentsApi } from './api.mock'
 import type { DocumentsApi } from './types'
 
-const usarMock = import.meta.env.VITE_AUTH_MOCK === 'true'
+const useMock = import.meta.env.VITE_AUTH_MOCK === 'true'
 
-export const documentsApi: DocumentsApi = usarMock ? mockDocumentsApi : httpDocumentsApi
+export const documentsApi: DocumentsApi = useMock ? mockDocumentsApi : httpDocumentsApi

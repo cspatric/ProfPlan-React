@@ -19,9 +19,9 @@ export type RegisterPayload = {
 }
 
 /**
- * Contrato de autenticacao. A sessao vive num cookie HttpOnly, entao nenhum
- * metodo devolve token: login/register apenas retornam o usuario e o cookie
- * e definido pelo backend na resposta.
+ * Authentication contract. The session lives in an HttpOnly cookie, so no
+ * method returns a token: login/register only return the user and the
+ * cookie is set by the backend in the response.
  */
 export type AuthApi = {
   login: (payload: LoginPayload) => Promise<User>

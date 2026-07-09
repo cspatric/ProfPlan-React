@@ -10,9 +10,9 @@ export class HttpError extends Error {
   }
 }
 
-async function tratarResposta<T>(response: Response): Promise<T> {
+async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
-    throw new HttpError(response.status, await extrairMensagemDeErro(response))
+    throw new HttpError(response.status, await extractErrorMessage(response))
   }
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
@@ -25,12 +25,12 @@ type RequestOptions = {
 }
 
 /**
- * Wrapper fino sobre o fetch: monta a URL base, serializa JSON e normaliza
- * os erros em HttpError.
+ * Thin wrapper over fetch: builds the base URL, serializes JSON and
+ * normalizes errors into HttpError.
  *
- * A autenticacao e por cookie HttpOnly emitido pelo backend, entao toda
- * requisicao envia as credenciais (`credentials: 'include'`) e nenhum token
- * trafega pelo JS.
+ * Authentication is via an HttpOnly cookie issued by the backend, so every
+ * request sends credentials (`credentials: 'include'`) and no token travels
+ * through JS.
  */
 export async function http<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, signal } = options
@@ -46,12 +46,12 @@ export async function http<T>(path: string, options: RequestOptions = {}): Promi
     credentials: 'include',
   })
 
-  return tratarResposta<T>(response)
+  return handleResponse<T>(response)
 }
 
 /**
- * Variante para multipart/form-data (upload de arquivo). Nao define
- * Content-Type manualmente: o browser precisa gerar o boundary do form.
+ * Variant for multipart/form-data (file upload). Doesn't set Content-Type
+ * manually: the browser needs to generate the form's boundary.
  */
 export async function httpUpload<T>(
   path: string,
@@ -65,28 +65,28 @@ export async function httpUpload<T>(
     credentials: 'include',
   })
 
-  return tratarResposta<T>(response)
+  return handleResponse<T>(response)
 }
 
-type CorpoErro = {
-  // Erros de dominio vem como string; erros de validacao (422) do FastAPI
-  // vem como uma lista de itens { msg, loc, ... }.
+type ErrorBody = {
+  // Domain errors come as a string; FastAPI validation errors (422) come as
+  // a list of items { msg, loc, ... }.
   detail?: string | Array<{ msg?: string }>
   message?: string
 }
 
-async function extrairMensagemDeErro(response: Response): Promise<string> {
+async function extractErrorMessage(response: Response): Promise<string> {
   try {
-    const dados = (await response.json()) as CorpoErro
+    const data = (await response.json()) as ErrorBody
 
-    if (typeof dados.detail === 'string') return dados.detail
-    if (Array.isArray(dados.detail)) {
-      const msg = dados.detail.map((d) => d.msg).filter(Boolean).join('; ')
+    if (typeof data.detail === 'string') return data.detail
+    if (Array.isArray(data.detail)) {
+      const msg = data.detail.map((d) => d.msg).filter(Boolean).join('; ')
       if (msg) return msg
     }
-    if (dados.message) return dados.message
+    if (data.message) return data.message
   } catch {
-    // corpo vazio ou nao-JSON: cai no fallback abaixo
+    // empty or non-JSON body: fall through to the fallback below
   }
-  return `Erro ${response.status}`
+  return `Error ${response.status}`
 }

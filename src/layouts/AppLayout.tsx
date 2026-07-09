@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import { Nav } from '@/components/Nav'
 
-/** Liga o router ao Nav: a rota filha entra como children. */
+/** Connects the router to Nav: the child route is passed in as children. */
 export function AppLayout() {
   return (
     <Nav>

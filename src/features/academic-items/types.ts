@@ -1,16 +1,16 @@
-/** Item academico (material/atividade/avaliacao) de um modulo (backend: rota /academic-items). */
+/** Academic item (material/activity/evaluation) of a module (backend: /academic-items route). */
 export type AcademicItem = {
   id: string
   moduleId: string
   title: string
   description: string | null
-  /** Data em que o item deve ser aplicado (metadata.starts_at). Pode nao ter sido definida. */
+  /** Date the item should be applied on (metadata.starts_at). May not be set. */
   appliesAt: string | null
-  /** Indica avaliacao (nota) vs atividade comum (metadata.is_graded). */
+  /** Marks a graded evaluation vs a regular activity (metadata.is_graded). */
   isGraded: boolean
 }
 
-/** Contrato que qualquer adaptador de academic-items precisa cumprir. */
+/** Contract that any academic-items adapter must fulfill. */
 export type AcademicItemsApi = {
   listByModule: (moduleId: string) => Promise<AcademicItem[]>
 }

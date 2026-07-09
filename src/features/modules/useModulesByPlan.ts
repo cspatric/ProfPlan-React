@@ -1,42 +1,42 @@
 import { useEffect, useState } from 'react'
-import { mensagemDeErro } from '@/lib/mensagem-de-erro'
+import { errorMessage } from '@/lib/error-message'
 import { modulesApi } from './api'
 import type { Module } from './types'
 
-/** Modulos de um plano, ordenados por data de inicio. */
+/** A plan's modules, sorted by start date. */
 export function useModulesByPlan(planId: string) {
-  const [modulos, setModulos] = useState<Module[]>([])
-  const [carregando, setCarregando] = useState(true)
-  const [erro, setErro] = useState<string | null>(null)
+  const [modules, setModules] = useState<Module[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!planId) {
-      setModulos([])
-      setCarregando(false)
+      setModules([])
+      setLoading(false)
       return
     }
 
-    let cancelado = false
-    setCarregando(true)
+    let cancelled = false
+    setLoading(true)
 
     modulesApi
       .listByPlan(planId)
-      .then((lista) => {
-        if (!cancelado) {
-          setModulos([...lista].sort((a, b) => a.startAt.localeCompare(b.startAt)))
+      .then((list) => {
+        if (!cancelled) {
+          setModules([...list].sort((a, b) => a.startAt.localeCompare(b.startAt)))
         }
       })
       .catch((e) => {
-        if (!cancelado) setErro(mensagemDeErro(e))
+        if (!cancelled) setError(errorMessage(e))
       })
       .finally(() => {
-        if (!cancelado) setCarregando(false)
+        if (!cancelled) setLoading(false)
       })
 
     return () => {
-      cancelado = true
+      cancelled = true
     }
   }, [planId])
 
-  return { modulos, carregando, erro }
+  return { modules, loading, error }
 }

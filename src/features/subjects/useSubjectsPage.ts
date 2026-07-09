@@ -1,44 +1,44 @@
 import { useEffect, useState } from 'react'
 import { plansApi } from '@/features/plans/api'
 import type { Plan } from '@/features/plans/types'
-import { mensagemDeErro } from '@/lib/mensagem-de-erro'
+import { errorMessage } from '@/lib/error-message'
 import { subjectsApi } from './api'
 import type { Subject } from './types'
 
-type Estado = {
+type State = {
   subjects: Subject[]
-  planos: Plan[]
-  carregando: boolean
-  erro: string | null
+  plans: Plan[]
+  loading: boolean
+  error: string | null
 }
 
-/** Carrega os dados das duas secoes da tela de subjects. */
-export function useSubjectsPage(): Estado {
+/** Loads the data for both sections of the subjects screen. */
+export function useSubjectsPage(): State {
   const [subjects, setSubjects] = useState<Subject[]>([])
-  const [planos, setPlanos] = useState<Plan[]>([])
-  const [carregando, setCarregando] = useState(true)
-  const [erro, setErro] = useState<string | null>(null)
+  const [plans, setPlans] = useState<Plan[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    let cancelado = false
+    let cancelled = false
 
     Promise.all([subjectsApi.listSubjects(), plansApi.list()])
-      .then(([listaSubjects, listaPlanos]) => {
-        if (cancelado) return
-        setSubjects(listaSubjects)
-        setPlanos(listaPlanos)
+      .then(([subjectList, planList]) => {
+        if (cancelled) return
+        setSubjects(subjectList)
+        setPlans(planList)
       })
       .catch((e) => {
-        if (!cancelado) setErro(mensagemDeErro(e))
+        if (!cancelled) setError(errorMessage(e))
       })
       .finally(() => {
-        if (!cancelado) setCarregando(false)
+        if (!cancelled) setLoading(false)
       })
 
     return () => {
-      cancelado = true
+      cancelled = true
     }
   }, [])
 
-  return { subjects, planos, carregando, erro }
+  return { subjects, plans, loading, error }
 }

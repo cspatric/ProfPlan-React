@@ -2,11 +2,11 @@ import { use } from 'react'
 import { AuthContext } from './auth-context'
 
 export function useAuth() {
-  const contexto = use(AuthContext)
+  const context = use(AuthContext)
 
-  if (contexto === null) {
-    throw new Error('useAuth precisa estar dentro de <AuthProvider>')
+  if (context === null) {
+    throw new Error('useAuth must be used within <AuthProvider>')
   }
 
-  return contexto
+  return context
 }

@@ -3,13 +3,13 @@ import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
 
 const links = [
-  { to: '/subjects', label: 'Matérias' },
+  { to: '/subjects', label: 'Subjects' },
   { to: '/library', label: 'Library' },
 ]
 
 /**
- * Casca da area autenticada: barra de navegacao no topo e, abaixo,
- * a pagina filha recebida via children.
+ * Shell of the authenticated area: nav bar on top and, below it, the child
+ * page received via children.
  */
 export function Nav({ children }: { children: ReactNode }) {
   const { user } = useAuth()
@@ -40,10 +40,10 @@ export function Nav({ children }: { children: ReactNode }) {
             ))}
           </nav>
 
-          {/* Area do usuario: leva ao perfil, onde fica a acao de sair. */}
+          {/* User area: links to the profile page, where the sign-out action lives. */}
           <Link
-            to="/perfil"
-            title="Ver perfil"
+            to="/profile"
+            title="View profile"
             className="ml-auto flex h-9 w-40 items-center justify-center rounded-md bg-neutral-200 px-3 text-sm text-neutral-600 transition hover:bg-neutral-300"
           >
             <span className="truncate">{user?.name}</span>

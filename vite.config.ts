@@ -7,8 +7,8 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
-  // Alvo do backend no ambiente de dev. O front chama caminhos relativos
-  // (/api/...) e o Vite encaminha para ca.
+  // Backend target in the dev environment. The frontend calls relative
+  // paths (/api/...) and Vite forwards them here.
   const apiTarget = env.DEV_API_TARGET ?? 'http://api.localhost'
 
   return {
@@ -19,14 +19,15 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      // Proxy so no dev: mantem o cookie HttpOnly de autenticacao como
-      // first-party. Sem isso, front (localhost) e API (api.localhost) seriam
-      // cross-site e o cookie SameSite=Lax nao voltaria no /auth/me do boot.
+      // Proxy, dev-only: keeps the auth HttpOnly cookie first-party.
+      // Without it, frontend (localhost) and API (api.localhost) would be
+      // cross-site and the SameSite=Lax cookie wouldn't come back on the
+      // boot's /auth/me.
       proxy: {
         '/api': {
           target: apiTarget,
-          changeOrigin: true, // reescreve o Host para o alvo (Traefik roteia por Host)
-          cookieDomainRewrite: '', // prende o cookie ao host do dev server
+          changeOrigin: true, // rewrites Host to the target (Traefik routes by Host)
+          cookieDomainRewrite: '', // pins the cookie to the dev server's host
         },
       },
     },

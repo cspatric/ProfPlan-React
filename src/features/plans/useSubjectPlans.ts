@@ -1,41 +1,41 @@
 import { useEffect, useState } from 'react'
-import { mensagemDeErro } from '@/lib/mensagem-de-erro'
+import { errorMessage } from '@/lib/error-message'
 import { plansApi } from './api'
 import type { Plan } from './types'
 
 /**
- * Planos do usuario, com o subconjunto de uma materia especifica ja
- * filtrado. O backend nao filtra por materia (GET /plans nao aceita
- * subject_id), entao a lista completa e buscada uma vez e filtrada no
- * client — usada tanto pela faixa "Geral" (todos) quanto por "Meus Planos
- * de Estudo" (desta materia).
+ * The user's plans, with the subset for a specific subject already
+ * filtered. The backend doesn't filter by subject (GET /plans doesn't
+ * accept subject_id), so the full list is fetched once and filtered on the
+ * client — used both by the "General" strip (all) and "My Study Plans"
+ * (this subject only).
  */
 export function useSubjectPlans(subjectId: string) {
-  const [todos, setTodos] = useState<Plan[]>([])
-  const [carregando, setCarregando] = useState(true)
-  const [erro, setErro] = useState<string | null>(null)
+  const [all, setAll] = useState<Plan[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    let cancelado = false
+    let cancelled = false
 
     plansApi
       .list()
-      .then((lista) => {
-        if (!cancelado) setTodos(lista)
+      .then((list) => {
+        if (!cancelled) setAll(list)
       })
       .catch((e) => {
-        if (!cancelado) setErro(mensagemDeErro(e))
+        if (!cancelled) setError(errorMessage(e))
       })
       .finally(() => {
-        if (!cancelado) setCarregando(false)
+        if (!cancelled) setLoading(false)
       })
 
     return () => {
-      cancelado = true
+      cancelled = true
     }
   }, [])
 
-  const doSubject = todos.filter((p) => p.subjectId === subjectId)
+  const forSubject = all.filter((p) => p.subjectId === subjectId)
 
-  return { todos, doSubject, carregando, erro }
+  return { all, forSubject, loading, error }
 }

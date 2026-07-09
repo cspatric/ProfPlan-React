@@ -2,7 +2,7 @@ import { http } from '@/lib/http'
 import type { Module, ModulesApi } from './types'
 
 /**
- * Adaptador real. Endpoint (prefixado por VITE_API_URL, ex. /api/v1):
+ * Real adapter. Endpoint (prefixed by VITE_API_URL, e.g. /api/v1):
  *   GET /modules?plan_id=&limit=&offset=  -> ModuleResponse[]
  */
 
@@ -15,7 +15,7 @@ type ModuleResponse = {
   ends_at: string
 }
 
-function paraModule(m: ModuleResponse): Module {
+function toModule(m: ModuleResponse): Module {
   return {
     id: m.uuid,
     planId: m.plan_id,
@@ -28,7 +28,7 @@ function paraModule(m: ModuleResponse): Module {
 
 export const httpModulesApi: ModulesApi = {
   async listByPlan(planId) {
-    const dados = await http<ModuleResponse[]>(`/modules?plan_id=${planId}&limit=50&offset=0`)
-    return dados.map(paraModule)
+    const data = await http<ModuleResponse[]>(`/modules?plan_id=${planId}&limit=50&offset=0`)
+    return data.map(toModule)
   },
 }

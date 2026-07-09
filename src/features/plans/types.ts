@@ -1,4 +1,4 @@
-/** Plano de ensino de uma materia (backend: modulo teaching_plans, rota /plans). */
+/** Teaching plan for a subject (backend: teaching_plans module, /plans route). */
 export type Plan = {
   id: string
   subjectId: string
@@ -9,9 +9,9 @@ export type Plan = {
 }
 
 /**
- * Corpo aceito por POST /plans (ver Postman: Plans / Create Plan).
- * `input` e opcional: instrucao livre para o planejador de IA que roda na
- * criacao do plano (omitir gera um plano padrao).
+ * Body accepted by POST /plans (see Postman: Plans / Create Plan).
+ * `input` is optional: a free-form instruction for the AI planner that runs
+ * when the plan is created (omitting it generates a default plan).
  */
 export type PlanCreatePayload = {
   subject_id: string
@@ -22,12 +22,12 @@ export type PlanCreatePayload = {
   input?: string
 }
 
-/** Contrato que qualquer adaptador de plans precisa cumprir. */
+/** Contract that any plans adapter must fulfill. */
 export type PlansApi = {
   /**
-   * Todos os planos do usuario. O backend nao filtra por materia
-   * (GET /plans nao aceita subject_id), entao o filtro por materia e feito
-   * no client sobre esta lista.
+   * All of the user's plans. The backend doesn't filter by subject
+   * (GET /plans doesn't accept subject_id), so filtering by subject is done
+   * on the client over this list.
    */
   list: () => Promise<Plan[]>
 

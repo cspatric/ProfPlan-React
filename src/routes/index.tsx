@@ -1,15 +1,15 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
-import { EmBrevePage } from '@/pages/EmBrevePage'
+import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
-import { PerfilPage } from '@/pages/PerfilPage'
+import { ProfilePage } from '@/pages/ProfilePage'
+import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
-import { RecuperarSenhaPage } from '@/pages/auth/RecuperarSenhaPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
-import { NovoPlanoPage } from '@/pages/plans/NovoPlanoPage'
+import { NewPlanPage } from '@/pages/plans/NewPlanPage'
 import { PlanDetailPage } from '@/pages/plans/PlanDetailPage'
-import { NovaMateriaPage } from '@/pages/subjects/NovaMateriaPage'
+import { NewSubjectPage } from '@/pages/subjects/NewSubjectPage'
 import { SubjectDetailPage } from '@/pages/subjects/SubjectDetailPage'
 import { SubjectsPage } from '@/pages/subjects/SubjectsPage'
 import { GuestRoute } from './GuestRoute'
@@ -17,7 +17,7 @@ import { ProtectedRoute } from './ProtectedRoute'
 
 export const router = createBrowserRouter([
   {
-    // Rotas publicas: inacessiveis para quem ja esta autenticado.
+    // Public routes: inaccessible to whoever is already authenticated.
     element: <GuestRoute />,
     children: [
       {
@@ -25,13 +25,13 @@ export const router = createBrowserRouter([
         children: [
           { path: '/login', element: <LoginPage /> },
           { path: '/register', element: <RegisterPage /> },
-          { path: '/recuperar-senha', element: <RecuperarSenhaPage /> },
+          { path: '/forgot-password', element: <ForgotPasswordPage /> },
         ],
       },
     ],
   },
   {
-    // Rotas privadas: exigem sessao valida.
+    // Private routes: require a valid session.
     element: <ProtectedRoute />,
     children: [
       {
@@ -39,12 +39,12 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/subjects" replace /> },
           { path: '/subjects', element: <SubjectsPage /> },
-          { path: '/subjects/nova', element: <NovaMateriaPage /> },
+          { path: '/subjects/new', element: <NewSubjectPage /> },
           { path: '/subjects/:id', element: <SubjectDetailPage /> },
-          { path: '/subjects/:id/planos/novo', element: <NovoPlanoPage /> },
-          { path: '/subjects/:id/planos/:planId', element: <PlanDetailPage /> },
-          { path: '/library', element: <EmBrevePage titulo="Library" /> },
-          { path: '/perfil', element: <PerfilPage /> },
+          { path: '/subjects/:id/plans/new', element: <NewPlanPage /> },
+          { path: '/subjects/:id/plans/:planId', element: <PlanDetailPage /> },
+          { path: '/library', element: <ComingSoonPage title="Library" /> },
+          { path: '/profile', element: <ProfilePage /> },
         ],
       },
     ],

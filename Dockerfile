@@ -5,15 +5,15 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
-# Instala dependencias primeiro para aproveitar o cache de camadas:
-# so reinstala quando package.json/package-lock.json mudam.
+# Install dependencies first to take advantage of layer caching:
+# only reinstalls when package.json/package-lock.json change.
 COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
 
-# O Vite injeta as variaveis VITE_* no bundle em tempo de BUILD,
-# por isso elas precisam existir aqui e nao apenas no runtime.
+# Vite injects the VITE_* variables into the bundle at BUILD time,
+# so they need to exist here and not just at runtime.
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
 

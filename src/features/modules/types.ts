@@ -1,4 +1,4 @@
-/** Modulo (unidade) de um plano de ensino (backend: rota /modules). */
+/** Module (unit) of a teaching plan (backend: /modules route). */
 export type Module = {
   id: string
   planId: string
@@ -8,7 +8,7 @@ export type Module = {
   endsAt: string
 }
 
-/** Contrato que qualquer adaptador de modules precisa cumprir. */
+/** Contract that any modules adapter must fulfill. */
 export type ModulesApi = {
   listByPlan: (planId: string) => Promise<Module[]>
 }

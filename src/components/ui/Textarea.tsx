@@ -8,7 +8,7 @@ type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 
 export function Textarea({ label, error, className = '', ...props }: TextareaProps) {
   const id = useId()
-  const idErro = `${id}-erro`
+  const errorId = `${id}-error`
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -20,7 +20,7 @@ export function Textarea({ label, error, className = '', ...props }: TextareaPro
         {...props}
         id={id}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? idErro : undefined}
+        aria-describedby={error ? errorId : undefined}
         className={`w-full resize-none rounded-md border bg-white px-3 py-2 text-sm text-neutral-800 shadow-sm outline-none transition placeholder:text-neutral-400 focus:ring-2 ${
           error
             ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
@@ -29,7 +29,7 @@ export function Textarea({ label, error, className = '', ...props }: TextareaPro
       />
 
       {error && (
-        <p id={idErro} className="text-xs text-red-600">
+        <p id={errorId} className="text-xs text-red-600">
           {error}
         </p>
       )}

@@ -1,8 +1,8 @@
 import type { Plan } from '../types'
 
-// Paleta rotativa (uma cor por indice) so para diferenciar cards visualmente
-// na grade, como no mockup — sem significado semantico proprio.
-const CORES = [
+// Rotating palette (one color per index) just to visually tell cards apart
+// in the grid, as in the mockup — no semantic meaning of its own.
+const COLORS = [
   'bg-blue-600',
   'bg-violet-600',
   'bg-teal-600',
@@ -11,23 +11,23 @@ const CORES = [
   'bg-rose-600',
 ]
 
-const formatarData = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
+const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { day: '2-digit', month: 'short' })
 
-export function PlanCard({ plano, indice }: { plano: Plan; indice: number }) {
-  const cor = CORES[indice % CORES.length]
+export function PlanCard({ plan, index }: { plan: Plan; index: number }) {
+  const color = COLORS[index % COLORS.length]
 
   return (
-    <article className={`rounded-lg p-4 text-white shadow-sm ${cor}`}>
+    <article className={`rounded-lg p-4 text-white shadow-sm ${color}`}>
       <div className="flex items-start justify-between gap-2">
         <h3 className="font-semibold">
-          {formatarData(plano.startsAt)} – {formatarData(plano.endsAt)}
+          {formatDate(plan.startsAt)} – {formatDate(plan.endsAt)}
         </h3>
         <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium">
-          {plano.classPerWeek}x/sem
+          {plan.classPerWeek}x/week
         </span>
       </div>
-      <p className="mt-1 text-xs text-white/80">{plano.classDurationMinutes} min por aula</p>
+      <p className="mt-1 text-xs text-white/80">{plan.classDurationMinutes} min per class</p>
     </article>
   )
 }

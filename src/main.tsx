@@ -5,8 +5,8 @@ import { AppProviders } from '@/providers/AppProviders'
 import { router } from '@/routes'
 import './index.css'
 
-// Os providers precisam envolver o RouterProvider: os guards de rota
-// consomem o contexto de autenticacao.
+// The providers must wrap RouterProvider: the route guards consume the
+// authentication context.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppProviders>
