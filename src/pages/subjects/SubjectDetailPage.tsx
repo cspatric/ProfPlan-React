@@ -71,7 +71,15 @@ export function SubjectDetailPage() {
               Nenhum plano de estudo criado ainda para esta matéria.
             </p>
           ) : (
-            planosDaMateria.map((plano, i) => <PlanCard key={plano.id} plano={plano} indice={i} />)
+            planosDaMateria.map((plano, i) => (
+              <Link
+                key={plano.id}
+                to={`/subjects/${subjectId}/planos/${plano.id}`}
+                className="transition hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <PlanCard plano={plano} indice={i} />
+              </Link>
+            ))
           )}
         </div>
       </section>
