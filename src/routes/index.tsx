@@ -7,6 +7,8 @@ import { PerfilPage } from '@/pages/PerfilPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { RecuperarSenhaPage } from '@/pages/auth/RecuperarSenhaPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
+import { NovaMateriaPage } from '@/pages/subjects/NovaMateriaPage'
+import { SubjectDetailPage } from '@/pages/subjects/SubjectDetailPage'
 import { SubjectsPage } from '@/pages/subjects/SubjectsPage'
 import { GuestRoute } from './GuestRoute'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -35,8 +37,10 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/subjects" replace /> },
           { path: '/subjects', element: <SubjectsPage /> },
-          { path: '/subjects/nova', element: <EmBrevePage titulo="Nova disciplina" /> },
-          { path: '/library', element: <EmBrevePage titulo="Library" /> },
+          { path: '/subjects/nova', element: <NovaMateriaPage /> },
+          { path: '/subjects/:id', element: <SubjectDetailPage /> },
+          { path: '/subjects/:id/planos/novo', element: <EmBrevePage titulo="Criar Plano" /> },
+          { path: '/planos', element: <EmBrevePage titulo="Planos de Estudo" /> },
           { path: '/perfil', element: <PerfilPage /> },
         ],
       },

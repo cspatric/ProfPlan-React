@@ -1,15 +1,9 @@
 import { Link } from 'react-router-dom'
+import { SectionTitle } from '@/components/ui/SectionTitle'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { PlanosGeraisSection } from '@/features/subjects/components/PlanosGeraisSection'
 import { SubjectCard } from '@/features/subjects/components/SubjectCard'
-import { TeachingPlanCard } from '@/features/subjects/components/TeachingPlanCard'
 import { useSubjectsPage } from '@/features/subjects/useSubjectsPage'
-
-function Titulo({ children }: { children: string }) {
-  return <h2 className="text-lg font-bold text-indigo-500">{children}</h2>
-}
-
-function Esqueleto({ className }: { className: string }) {
-  return <div aria-hidden className={`animate-pulse rounded-lg bg-neutral-200 ${className}`} />
-}
 
 export function SubjectsPage() {
   const { subjects, planos, carregando, erro } = useSubjectsPage()
@@ -24,20 +18,11 @@ export function SubjectsPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <section>
-        <Titulo>Geral</Titulo>
-
-        {/* A faixa rola na horizontal quando os planos nao cabem. */}
-        <div className="mt-3 flex gap-4 overflow-x-auto pb-2">
-          {carregando
-            ? Array.from({ length: 4 }, (_, i) => <Esqueleto key={i} className="h-22 w-64 shrink-0" />)
-            : planos.map((plano) => <TeachingPlanCard key={plano.id} plano={plano} />)}
-        </div>
-      </section>
+      <PlanosGeraisSection planos={planos} carregando={carregando} />
 
       <section>
         <div className="flex items-center justify-between gap-4">
-          <Titulo>My Subjects</Titulo>
+          <SectionTitle>My Subjects</SectionTitle>
 
           <Link
             to="/subjects/nova"
@@ -49,13 +34,21 @@ export function SubjectsPage() {
 
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {carregando ? (
-            Array.from({ length: 3 }, (_, i) => <Esqueleto key={i} className="h-32" />)
+            Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-32" />)
           ) : subjects.length === 0 ? (
             <p className="text-sm text-neutral-500">
               Você ainda não tem disciplinas. Crie a primeira.
             </p>
           ) : (
-            subjects.map((subject) => <SubjectCard key={subject.id} subject={subject} />)
+            subjects.map((subject) => (
+              <Link
+                key={subject.id}
+                to={`/subjects/${subject.id}`}
+                className="transition hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <SubjectCard subject={subject} />
+              </Link>
+            ))
           )}
         </div>
       </section>

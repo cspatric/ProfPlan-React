@@ -10,6 +10,14 @@ export class HttpError extends Error {
   }
 }
 
+async function tratarResposta<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    throw new HttpError(response.status, await extrairMensagemDeErro(response))
+  }
+  if (response.status === 204) return undefined as T
+  return (await response.json()) as T
+}
+
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
@@ -38,12 +46,26 @@ export async function http<T>(path: string, options: RequestOptions = {}): Promi
     credentials: 'include',
   })
 
-  if (!response.ok) {
-    throw new HttpError(response.status, await extrairMensagemDeErro(response))
-  }
+  return tratarResposta<T>(response)
+}
 
-  if (response.status === 204) return undefined as T
-  return (await response.json()) as T
+/**
+ * Variante para multipart/form-data (upload de arquivo). Nao define
+ * Content-Type manualmente: o browser precisa gerar o boundary do form.
+ */
+export async function httpUpload<T>(
+  path: string,
+  form: FormData,
+  options: { signal?: AbortSignal } = {},
+): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    body: form,
+    signal: options.signal,
+    credentials: 'include',
+  })
+
+  return tratarResposta<T>(response)
 }
 
 type CorpoErro = {

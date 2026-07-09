@@ -11,7 +11,7 @@ export function EmBrevePage({ titulo }: { titulo: string }) {
       <p className="text-sm text-neutral-500">Esta tela ainda está em construção.</p>
 
       <Link to="/subjects" className="mt-2 text-sm font-medium text-indigo-600 hover:underline">
-        Voltar para Subjects
+        Voltar para Matérias
       </Link>
     </section>
   )

@@ -2,17 +2,19 @@ export type Subject = {
   id: string
   name: string
   description: string
+  knowledgeArea: string | null
 }
 
-export type TeachingPlan = {
-  id: string
-  title: string
-  /** Rotulo de periodicidade exibido no card, ex.: "1 Esta semana". */
-  scheduleLabel: string
+/** Corpo aceito por POST /subjects (ver Postman: Subjects / Create Subject). */
+export type SubjectCreatePayload = {
+  name: string
+  description?: string
+  knowledge_area?: string
 }
 
 /** Contrato que qualquer adaptador de subjects precisa cumprir. */
 export type SubjectsApi = {
   listSubjects: () => Promise<Subject[]>
-  listTeachingPlans: () => Promise<TeachingPlan[]>
+  getSubject: (id: string) => Promise<Subject>
+  createSubject: (payload: SubjectCreatePayload) => Promise<Subject>
 }

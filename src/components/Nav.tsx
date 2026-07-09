@@ -3,8 +3,8 @@ import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '@/features/auth/useAuth'
 
 const links = [
-  { to: '/subjects', label: 'Subjects' },
-  { to: '/library', label: 'Library' },
+  { to: '/subjects', label: 'Matérias' },
+  { to: '/planos', label: 'Planos de Estudo' },
 ]
 
 /**
