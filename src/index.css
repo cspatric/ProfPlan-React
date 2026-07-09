@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+/* Indeterminate progress bar (StatusBadge, "processing" ingestion status):
+   the backend doesn't expose a completion percentage, so this slides back
+   and forth instead of filling to a known value. */
+@keyframes indeterminate-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
