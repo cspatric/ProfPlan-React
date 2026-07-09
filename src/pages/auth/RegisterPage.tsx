@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/features/auth/useAuth'
@@ -21,8 +21,10 @@ export function RegisterPage() {
 
   // Validacao de campo so aparece depois que o usuario digitou algo,
   // para o formulario nao nascer coberto de vermelho.
-  const erroSenha = password && password.length < MIN_SENHA ? `Mínimo de ${MIN_SENHA} caracteres` : undefined
-  const erroConfirmacao = confirmacao && confirmacao !== password ? 'As senhas não coincidem' : undefined
+  const erroSenha =
+    password && password.length < MIN_SENHA ? `Mínimo de ${MIN_SENHA} caracteres` : undefined
+  const erroConfirmacao =
+    confirmacao && confirmacao !== password ? 'As senhas não coincidem' : undefined
   const podeEnviar = name && email && password.length >= MIN_SENHA && confirmacao === password
 
   async function aoEnviar(evento: FormEvent) {
@@ -44,11 +46,14 @@ export function RegisterPage() {
 
   return (
     <>
-      <h2 className="mb-6 text-lg font-semibold text-slate-900">Criar conta</h2>
+      <header className="mb-8 text-center">
+        <h1 className="text-3xl font-bold text-neutral-600">Bem-vindo</h1>
+        <p className="mt-1 text-sm text-neutral-500">Crie a sua conta</p>
+      </header>
 
       <form onSubmit={aoEnviar} className="flex flex-col gap-4" noValidate>
         <Input
-          label="Nome"
+          label="Nome:"
           autoComplete="name"
           required
           value={name}
@@ -56,7 +61,7 @@ export function RegisterPage() {
         />
 
         <Input
-          label="E-mail"
+          label="Email:"
           type="email"
           autoComplete="email"
           required
@@ -65,7 +70,7 @@ export function RegisterPage() {
         />
 
         <Input
-          label="Senha"
+          label="Senha:"
           type="password"
           autoComplete="new-password"
           required
@@ -75,7 +80,7 @@ export function RegisterPage() {
         />
 
         <Input
-          label="Confirmar senha"
+          label="Confirme a senha:"
           type="password"
           autoComplete="new-password"
           required
@@ -90,17 +95,15 @@ export function RegisterPage() {
           </p>
         )}
 
-        <Button type="submit" loading={enviando} disabled={!podeEnviar} className="mt-2">
+        <Button
+          type="submit"
+          loading={enviando}
+          disabled={!podeEnviar}
+          className="mt-2 w-full py-3"
+        >
           Criar conta
         </Button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-slate-600">
-        Já tem conta?{' '}
-        <Link to="/login" className="font-medium text-indigo-600 hover:underline">
-          Entrar
-        </Link>
-      </p>
     </>
   )
 }

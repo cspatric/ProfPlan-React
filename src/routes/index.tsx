@@ -5,6 +5,7 @@ import { DashboardPage } from '@/pages/DashboardPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PerfilPage } from '@/pages/PerfilPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
+import { RecuperarSenhaPage } from '@/pages/auth/RecuperarSenhaPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
 import { GuestRoute } from './GuestRoute'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/login', element: <LoginPage /> },
           { path: '/register', element: <RegisterPage /> },
+          { path: '/recuperar-senha', element: <RecuperarSenhaPage /> },
         ],
       },
     ],

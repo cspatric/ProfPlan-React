@@ -37,11 +37,14 @@ export function LoginPage() {
 
   return (
     <>
-      <h2 className="mb-6 text-lg font-semibold text-slate-900">Entrar</h2>
+      <header className="mb-8 text-center">
+        <h1 className="text-3xl font-bold text-neutral-600">Bem-vindo</h1>
+        <p className="mt-1 text-sm text-neutral-500">Entre com a sua conta</p>
+      </header>
 
       <form onSubmit={aoEnviar} className="flex flex-col gap-4" noValidate>
         <Input
-          label="E-mail"
+          label="Email:"
           type="email"
           autoComplete="email"
           required
@@ -49,14 +52,23 @@ export function LoginPage() {
           onChange={(e) => setEmail(e.target.value)}
         />
 
-        <Input
-          label="Senha"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <div className="flex flex-col gap-1.5">
+          <Input
+            label="Senha:"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          <Link
+            to="/recuperar-senha"
+            className="self-end text-xs text-neutral-500 hover:text-indigo-600 hover:underline"
+          >
+            Esqueci minha senha
+          </Link>
+        </div>
 
         {erro && (
           <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -64,17 +76,10 @@ export function LoginPage() {
           </p>
         )}
 
-        <Button type="submit" loading={enviando} className="mt-2">
+        <Button type="submit" loading={enviando} className="mt-2 w-full py-3">
           Entrar
         </Button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-slate-600">
-        Não tem conta?{' '}
-        <Link to="/register" className="font-medium text-indigo-600 hover:underline">
-          Cadastre-se
-        </Link>
-      </p>
     </>
   )
 }
