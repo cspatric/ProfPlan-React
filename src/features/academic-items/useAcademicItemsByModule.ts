@@ -22,7 +22,12 @@ export function useAcademicItemsByModule(moduleId: string) {
     academicItemsApi
       .listByModule(moduleId)
       .then((lista) => {
-        if (!cancelado) setItems(lista)
+        if (!cancelado) {
+          // Itens sem data definida (appliesAt nulo) vao para o final da lista.
+          setItems(
+            [...lista].sort((a, b) => (a.appliesAt ?? '9999').localeCompare(b.appliesAt ?? '9999')),
+          )
+        }
       })
       .catch((e) => {
         if (!cancelado) setErro(mensagemDeErro(e))

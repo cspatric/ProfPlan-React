@@ -11,6 +11,10 @@ type AcademicItemResponse = {
   module_id: string
   title: string
   description: string | null
+  metadata: {
+    starts_at: string | null
+    is_graded: boolean | null
+  } | null
 }
 
 function paraAcademicItem(a: AcademicItemResponse): AcademicItem {
@@ -19,6 +23,8 @@ function paraAcademicItem(a: AcademicItemResponse): AcademicItem {
     moduleId: a.module_id,
     title: a.title,
     description: a.description,
+    appliesAt: a.metadata?.starts_at ?? null,
+    isGraded: a.metadata?.is_graded ?? false,
   }
 }
 

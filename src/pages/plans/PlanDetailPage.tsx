@@ -19,6 +19,11 @@ const CORES = [
 const formatarData = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })
 
+// Sem categoria dedicada no backend para itens gerados por IA (item_category_id
+// costuma vir nulo): usamos is_graded como sinal disponivel para diferenciar
+// avaliacao de atividade comum.
+const rotuloItem = (isGraded: boolean) => (isGraded ? 'Avaliação' : 'Atividade')
+
 export function PlanDetailPage() {
   const { id, planId } = useParams<{ id: string; planId: string }>()
   const subjectId = id ?? ''
@@ -98,9 +103,28 @@ export function PlanDetailPage() {
                     Nenhum material gerado ainda para este módulo.
                   </p>
                 ) : (
-                  <ul className="flex flex-col gap-2 text-sm text-neutral-700">
+                  <ul className="flex flex-col gap-2">
                     {items.map((item) => (
-                      <li key={item.id}>• {item.title}</li>
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 rounded-md bg-white px-3 py-2 shadow-sm"
+                      >
+                        <div className="min-w-0">
+                          <span
+                            className={`mr-2 rounded-full px-2 py-0.5 text-xs font-medium ${
+                              item.isGraded
+                                ? 'bg-rose-100 text-rose-700'
+                                : 'bg-indigo-100 text-indigo-700'
+                            }`}
+                          >
+                            {rotuloItem(item.isGraded)}
+                          </span>
+                          <span className="text-sm text-neutral-700">{item.title}</span>
+                        </div>
+                        <span className="shrink-0 text-xs text-neutral-400">
+                          {item.appliesAt ? formatarData(item.appliesAt) : 'Sem data'}
+                        </span>
+                      </li>
                     ))}
                   </ul>
                 )}
