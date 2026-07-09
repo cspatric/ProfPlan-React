@@ -1,12 +1,13 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter } from 'react-router-dom'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
-import { DashboardPage } from '@/pages/DashboardPage'
+import { EmBrevePage } from '@/pages/EmBrevePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PerfilPage } from '@/pages/PerfilPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { RecuperarSenhaPage } from '@/pages/auth/RecuperarSenhaPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
+import { SubjectsPage } from '@/pages/subjects/SubjectsPage'
 import { GuestRoute } from './GuestRoute'
 import { ProtectedRoute } from './ProtectedRoute'
 
@@ -32,7 +33,10 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <DashboardPage /> },
+          { index: true, element: <Navigate to="/subjects" replace /> },
+          { path: '/subjects', element: <SubjectsPage /> },
+          { path: '/subjects/nova', element: <EmBrevePage titulo="Nova disciplina" /> },
+          { path: '/library', element: <EmBrevePage titulo="Library" /> },
           { path: '/perfil', element: <PerfilPage /> },
         ],
       },
