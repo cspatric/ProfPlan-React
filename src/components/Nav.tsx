@@ -4,7 +4,7 @@ import { useAuth } from '@/features/auth/useAuth'
 
 const links = [
   { to: '/subjects', label: 'Matérias' },
-  { to: '/planos', label: 'Planos de Estudo' },
+  { to: '/library', label: 'Library' },
 ]
 
 /**

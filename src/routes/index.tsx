@@ -40,7 +40,7 @@ export const router = createBrowserRouter([
           { path: '/subjects/nova', element: <NovaMateriaPage /> },
           { path: '/subjects/:id', element: <SubjectDetailPage /> },
           { path: '/subjects/:id/planos/novo', element: <EmBrevePage titulo="Criar Plano" /> },
-          { path: '/planos', element: <EmBrevePage titulo="Planos de Estudo" /> },
+          { path: '/library', element: <EmBrevePage titulo="Library" /> },
           { path: '/perfil', element: <PerfilPage /> },
         ],
       },
