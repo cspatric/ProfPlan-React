@@ -46,6 +46,56 @@ resolve essas variáveis em tempo de build, não em tempo de execução: por iss
 o Dockerfile as recebe via `--build-arg`, e trocar o valor exige rebuild da
 imagem.
 
+## Estrutura de pastas
+
+```
+src/
+├── components/          # componentes compartilhados
+│   └── ui/              # primitivos (Button, Input)
+├── features/            # código organizado por domínio
+│   └── auth/            # contexto, adaptadores de API, token, tipos
+├── layouts/             # AuthLayout (público) e AppLayout (logado)
+├── lib/                 # utilitários sem domínio (cliente HTTP)
+├── pages/               # uma pasta/arquivo por tela
+│   └── auth/            # LoginPage, RegisterPage
+└── routes/              # definição de rotas e guards
+```
+
+Imports usam o alias `@/` para `src/` (ex.: `import { useAuth } from '@/features/auth/useAuth'`).
+
+## Rotas
+
+| Rota        | Acesso     | Descrição                       |
+| ----------- | ---------- | ------------------------------- |
+| `/login`    | visitante  | Autenticação                    |
+| `/register` | visitante  | Criação de conta                |
+| `/`         | protegida  | Dashboard                       |
+| `/perfil`   | protegida  | Dados do usuário                |
+| `*`         | pública    | 404                             |
+
+`ProtectedRoute` exige sessão válida e guarda a rota de origem, para que o
+login devolva o usuário ao destino que ele tentou acessar. `GuestRoute` impede
+que alguém autenticado veja login/registro. Enquanto a sessão está sendo
+restaurada, ambos exibem um loader em vez de redirecionar — sem isso, um
+reload em rota protegida expulsaria o usuário antes de o token ser validado.
+
+## Autenticação
+
+O contexto (`AuthProvider`) guarda o token no `localStorage` e reidrata a
+sessão no boot chamando `GET /auth/me`.
+
+O backend precisa expor:
+
+| Método | Rota             | Resposta        |
+| ------ | ---------------- | --------------- |
+| `POST` | `/auth/login`    | `{ user, token }` |
+| `POST` | `/auth/register` | `{ user, token }` |
+| `GET`  | `/auth/me`       | `user`          |
+
+Enquanto a API não existe, use `VITE_AUTH_MOCK=true` no `.env`: a autenticação
+passa a usar um adaptador em memória (persistido no `localStorage`), permitindo
+desenvolver o front sem backend. **Nunca ative isso em produção.**
+
 ## Produção (Docker)
 
 O desenvolvimento continua sendo `npm run dev`. Para produção, a imagem faz o
