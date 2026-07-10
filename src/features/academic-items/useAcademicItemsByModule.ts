@@ -23,9 +23,9 @@ export function useAcademicItemsByModule(moduleId: string) {
       .listByModule(moduleId)
       .then((list) => {
         if (!cancelled) {
-          // Items with no date set (appliesAt null) go to the end of the list.
+          // Items with no date set (startsAt null) go to the end of the list.
           setItems(
-            [...list].sort((a, b) => (a.appliesAt ?? '9999').localeCompare(b.appliesAt ?? '9999')),
+            [...list].sort((a, b) => (a.startsAt ?? '9999').localeCompare(b.startsAt ?? '9999')),
           )
         }
       })

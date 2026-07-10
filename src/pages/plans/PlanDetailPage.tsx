@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useAcademicItemsByModule } from '@/features/academic-items/useAcademicItemsByModule'
+import type { AcademicItem } from '@/features/academic-items/types'
 import { useModulesByPlan } from '@/features/modules/useModulesByPlan'
 import { useSubject } from '@/features/subjects/useSubject'
 
@@ -16,15 +17,67 @@ const COLORS = [
   'bg-rose-600',
 ]
 
-const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { day: '2-digit', month: 'long' })
+const formatLongDate = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+  })
+
+const dayNumber = (iso: string) => new Date(`${iso}T00:00:00`).getDate()
+const weekdayShort = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { weekday: 'short' })
 
 // No dedicated category in the backend for AI-generated items
 // (item_category_id usually comes back null): we use is_graded as the
 // available signal to tell an evaluation apart from a regular activity.
 const itemLabel = (isGraded: boolean) => (isGraded ? 'Evaluation' : 'Activity')
 
-const NO_DATE = '__no-date__'
+/** Every calendar day between start and end (inclusive), as ISO date strings. */
+function daysInRange(start: string, end: string): string[] {
+  const days: string[] = []
+  let cursor = new Date(`${start}T00:00:00`)
+  const last = new Date(`${end}T00:00:00`)
+
+  while (cursor.getTime() <= last.getTime()) {
+    days.push(cursor.toISOString().slice(0, 10))
+    cursor = new Date(cursor.getTime() + 24 * 60 * 60 * 1000)
+  }
+
+  return days
+}
+
+/** An item "happens" on a day if it falls within its [startsAt, endsAt] range. */
+function isActiveOnDay(item: AcademicItem, day: string): boolean {
+  if (!item.startsAt) return false
+  const end = item.endsAt ?? item.startsAt
+  return day >= item.startsAt && day <= end
+}
+
+function ItemPost({ item }: { item: AcademicItem }) {
+  return (
+    <article className="rounded-2xl border border-neutral-200 bg-white p-4">
+      <div className="flex items-center gap-2">
+        <span
+          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+            item.isGraded ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'
+          }`}
+        >
+          {itemLabel(item.isGraded)}
+        </span>
+        <h3 className="text-sm font-semibold text-neutral-800">{item.title}</h3>
+      </div>
+
+      {item.description && <p className="mt-2 text-sm text-neutral-500">{item.description}</p>}
+
+      {item.content && (
+        <div className="mt-3 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-xl bg-neutral-50 p-3 text-sm leading-relaxed text-neutral-700">
+          {item.content}
+        </div>
+      )}
+    </article>
+  )
+}
 
 export function PlanDetailPage() {
   const { id, planId } = useParams<{ id: string; planId: string }>()
@@ -40,19 +93,17 @@ export function PlanDetailPage() {
 
   const { items, loading: loadingItems } = useAcademicItemsByModule(selectedModule?.id ?? '')
 
-  const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [selectedDay, setSelectedDay] = useState<string | null>(null)
 
-  // Distinct dates (plus a "no date" bucket) found among this module's
-  // items, in chronological order.
-  const dates = Array.from(new Set(items.map((item) => item.appliesAt ?? NO_DATE))).sort((a, b) =>
-    a === NO_DATE ? 1 : b === NO_DATE ? -1 : a.localeCompare(b),
-  )
-  const activeDate = dates.includes(selectedDate ?? '') ? selectedDate : (dates[0] ?? null)
-  const itemsForDate = items.filter((item) => (item.appliesAt ?? NO_DATE) === activeDate)
+  const days = selectedModule ? daysInRange(selectedModule.startAt, selectedModule.endsAt) : []
+  const firstDayWithItems = days.find((day) => items.some((item) => isActiveOnDay(item, day)))
+  const activeDay = days.includes(selectedDay ?? '') ? selectedDay : (firstDayWithItems ?? days[0] ?? null)
+  const itemsForDay = activeDay ? items.filter((item) => isActiveOnDay(item, activeDay)) : []
+  const undatedItems = items.filter((item) => !item.startsAt)
 
-  // Switching modules resets the date selection back to the first date.
+  // Switching modules resets the day selection back to the default.
   useEffect(() => {
-    setSelectedDate(null)
+    setSelectedDay(null)
   }, [selectedModule?.id])
 
   return (
@@ -71,7 +122,7 @@ export function PlanDetailPage() {
       {loadingModules ? (
         <div className="flex gap-2">
           {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-9 w-32" />
+            <Skeleton key={i} className="h-9 w-32 rounded-full" />
           ))}
         </div>
       ) : modules.length === 0 ? (
@@ -87,7 +138,7 @@ export function PlanDetailPage() {
                 onClick={() => setSelectedModuleId(module.id)}
                 className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${
                   active
-                    ? 'border-indigo-400 bg-white font-semibold text-indigo-600 shadow-sm'
+                    ? 'border-indigo-400 bg-white font-semibold text-indigo-600'
                     : 'border-transparent bg-white/60 text-neutral-500 hover:bg-white'
                 }`}
               >
@@ -102,9 +153,9 @@ export function PlanDetailPage() {
         </div>
       )}
 
-      <section className="rounded-lg bg-white p-5 shadow-sm">
+      <section className="rounded-2xl border border-neutral-200 bg-white p-5">
         {loadingModules ? (
-          <Skeleton className="h-40" />
+          <Skeleton className="h-40 rounded-2xl" />
         ) : !selectedModule ? (
           <p className="text-sm text-neutral-500">
             The AI is still generating this plan's modules. Try again shortly.
@@ -120,56 +171,74 @@ export function PlanDetailPage() {
               <p className="mt-2 text-sm text-neutral-500">{selectedModule.description}</p>
             )}
 
-            {/* Date strip: horizontally scrollable */}
-            {!loadingItems && dates.length > 0 && (
-              <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
-                {dates.map((date) => {
-                  const active = date === activeDate
-                  return (
-                    <button
-                      key={date}
-                      type="button"
-                      onClick={() => setSelectedDate(date)}
-                      className={`shrink-0 rounded-md border px-3 py-2 text-sm transition ${
-                        active
-                          ? 'border-indigo-400 bg-indigo-50 font-semibold text-indigo-600'
-                          : 'border-neutral-200 text-neutral-500 hover:bg-neutral-50'
+            {/* Timeline: one tick per day in the module's date range */}
+            <div className="mt-4 flex gap-1.5 overflow-x-auto pb-2">
+              {days.map((day) => {
+                const active = day === activeDay
+                const hasItems = items.some((item) => isActiveOnDay(item, day))
+                const hasGradedItem = items.some(
+                  (item) => item.isGraded && isActiveOnDay(item, day),
+                )
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => setSelectedDay(day)}
+                    className={`flex shrink-0 flex-col items-center gap-1 rounded-xl px-2.5 py-2 text-xs transition ${
+                      active
+                        ? 'bg-indigo-500 text-white'
+                        : 'text-neutral-500 hover:bg-neutral-100'
+                    }`}
+                  >
+                    <span className={active ? 'text-white/80' : 'text-neutral-400'}>
+                      {weekdayShort(day)}
+                    </span>
+                    <span className="font-semibold">{dayNumber(day)}</span>
+                    <span
+                      aria-hidden
+                      className={`size-1.5 rounded-full ${
+                        !hasItems
+                          ? 'bg-transparent'
+                          : hasGradedItem
+                            ? 'bg-rose-500'
+                            : active
+                              ? 'bg-white'
+                              : 'bg-indigo-500'
                       }`}
-                    >
-                      {date === NO_DATE ? 'No date' : formatDate(date)}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
+                    />
+                  </button>
+                )
+              })}
+            </div>
 
-            <div className="mt-4 rounded-md bg-neutral-50 p-4">
+            <div className="mt-4 flex flex-col gap-3">
               {loadingItems ? (
-                <Skeleton className="h-24" />
-              ) : items.length === 0 ? (
-                <p className="text-sm text-neutral-400">
-                  No material generated yet for this module.
-                </p>
+                <Skeleton className="h-24 rounded-2xl" />
+              ) : !activeDay ? (
+                <p className="text-sm text-neutral-400">No material generated yet for this module.</p>
               ) : (
-                <ul className="flex flex-col gap-2">
-                  {itemsForDate.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex items-center gap-3 rounded-md bg-white px-3 py-2 shadow-sm"
-                    >
-                      <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-                          item.isGraded
-                            ? 'bg-rose-100 text-rose-700'
-                            : 'bg-indigo-100 text-indigo-700'
-                        }`}
-                      >
-                        {itemLabel(item.isGraded)}
-                      </span>
-                      <span className="text-sm text-neutral-700">{item.title}</span>
-                    </li>
+                <>
+                  <p className="text-xs font-medium text-neutral-400">{formatLongDate(activeDay)}</p>
+
+                  {itemsForDay.length === 0 ? (
+                    <p className="text-sm text-neutral-400">
+                      No activities scheduled for this day.
+                    </p>
+                  ) : (
+                    itemsForDay.map((item) => <ItemPost key={item.id} item={item} />)
+                  )}
+                </>
+              )}
+
+              {!loadingItems && undatedItems.length > 0 && (
+                <div className="mt-2 flex flex-col gap-3">
+                  <p className="text-xs font-medium text-neutral-400">
+                    Other materials (no date scheduled yet)
+                  </p>
+                  {undatedItems.map((item) => (
+                    <ItemPost key={item.id} item={item} />
                   ))}
-                </ul>
+                </div>
               )}
             </div>
           </>

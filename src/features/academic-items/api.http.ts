@@ -11,8 +11,10 @@ type AcademicItemResponse = {
   module_id: string
   title: string
   description: string | null
+  content: { markdown?: string } | null
   metadata: {
     starts_at: string | null
+    ends_at: string | null
     is_graded: boolean | null
   } | null
 }
@@ -23,8 +25,10 @@ function toAcademicItem(a: AcademicItemResponse): AcademicItem {
     moduleId: a.module_id,
     title: a.title,
     description: a.description,
-    appliesAt: a.metadata?.starts_at ?? null,
+    startsAt: a.metadata?.starts_at ?? null,
+    endsAt: a.metadata?.ends_at ?? null,
     isGraded: a.metadata?.is_graded ?? false,
+    content: a.content?.markdown ?? null,
   }
 }
 

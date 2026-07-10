@@ -10,16 +10,20 @@ const SEED: AcademicItem[] = [
     moduleId: 'm1',
     title: 'Theory Summary',
     description: null,
-    appliesAt: '2026-02-10',
+    startsAt: '2026-02-10',
+    endsAt: '2026-02-10',
     isGraded: false,
+    content: 'Covers the core definitions and worked examples for this module.',
   },
   {
     id: 'ai2',
     moduleId: 'm1',
     title: 'Exam 1',
     description: null,
-    appliesAt: '2026-02-24',
+    startsAt: '2026-02-24',
+    endsAt: '2026-02-24',
     isGraded: true,
+    content: '10 questions covering everything seen in this module.',
   },
 ]
 
