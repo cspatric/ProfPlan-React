@@ -2,16 +2,26 @@ import type { Subject } from '../types'
 
 export function SubjectCard({ subject }: { subject: Subject }) {
   return (
-    <article className="overflow-hidden rounded-lg bg-white shadow-sm">
-      <header className="bg-indigo-500 px-4 py-3 text-white">
-        <h3 className="font-semibold">{subject.name}</h3>
-        <p className="text-xs text-indigo-100">{subject.description}</p>
-      </header>
+    <article className="flex h-full flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-indigo-300">
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg font-semibold text-indigo-600"
+        >
+          {subject.name.charAt(0).toUpperCase()}
+        </span>
 
-      <div className="relative h-16">
-        {/* Thumbnail placeholder overlapping the header/body divide */}
-        <div aria-hidden className="absolute -top-5 right-4 h-12 w-16 rounded bg-neutral-200" />
+        <div className="min-w-0 pt-1">
+          <h3 className="truncate font-semibold text-neutral-800">{subject.name}</h3>
+          {subject.knowledgeArea && (
+            <p className="text-xs text-neutral-400">{subject.knowledgeArea}</p>
+          )}
+        </div>
       </div>
+
+      {subject.description && (
+        <p className="line-clamp-2 text-sm text-neutral-500">{subject.description}</p>
+      )}
     </article>
   )
 }
