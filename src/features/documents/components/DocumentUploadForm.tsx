@@ -62,14 +62,17 @@ export function DocumentUploadForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-lg bg-white p-5 shadow-sm">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-5"
+    >
       <p className="text-xs font-medium text-neutral-500">
         Attach reference material for the AI to use (RAG)
       </p>
 
       <label
         htmlFor="document-file"
-        className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-neutral-300 px-4 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40"
+        className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-neutral-300 px-4 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40"
       >
         <span className="text-sm font-medium text-neutral-700">
           {file ? file.name : 'Click to choose a file'}

@@ -18,7 +18,7 @@ export function PlanCard({ plan, index }: { plan: Plan; index: number }) {
   const color = COLORS[index % COLORS.length]
 
   return (
-    <article className={`rounded-lg p-4 text-white shadow-sm ${color}`}>
+    <article className={`rounded-2xl p-4 text-white ${color}`}>
       <div className="flex items-start justify-between gap-2">
         <h3 className="font-semibold">
           {formatDate(plan.startsAt)} – {formatDate(plan.endsAt)}

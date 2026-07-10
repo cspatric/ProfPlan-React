@@ -6,7 +6,6 @@ import { StatusBadge } from '@/features/documents/components/StatusBadge'
 import { useSubjectDocuments } from '@/features/documents/useSubjectDocuments'
 import { PlanCard } from '@/features/plans/components/PlanCard'
 import { useSubjectPlans } from '@/features/plans/useSubjectPlans'
-import { GeneralPlansSection } from '@/features/subjects/components/GeneralPlansSection'
 import { useSubject } from '@/features/subjects/useSubject'
 
 export function SubjectDetailPage() {
@@ -14,8 +13,7 @@ export function SubjectDetailPage() {
   const subjectId = id ?? ''
 
   const { subject, loading: loadingSubject, error: subjectError } = useSubject(subjectId)
-  const { all: allPlans, forSubject: subjectPlans, loading: loadingPlans } =
-    useSubjectPlans(subjectId)
+  const { forSubject: subjectPlans, loading: loadingPlans } = useSubjectPlans(subjectId)
   const { documents, loading: loadingDocs, upload, uploading } =
     useSubjectDocuments(subjectId)
 
@@ -49,15 +47,13 @@ export function SubjectDetailPage() {
         )}
       </div>
 
-      <GeneralPlansSection plans={allPlans} loading={loadingPlans} />
-
       <section>
         <div className="flex items-center justify-between gap-4">
           <SectionTitle>My Study Plans</SectionTitle>
 
           <Link
             to={`/subjects/${subjectId}/plans/new`}
-            className="rounded-md bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            className="rounded-full bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
           >
             Create Plan
           </Link>
@@ -65,7 +61,7 @@ export function SubjectDetailPage() {
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {loadingPlans ? (
-            Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-20" />)
+            Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)
           ) : subjectPlans.length === 0 ? (
             <p className="text-sm text-neutral-500">
               No study plans created yet for this subject.
@@ -75,7 +71,7 @@ export function SubjectDetailPage() {
               <Link
                 key={plan.id}
                 to={`/subjects/${subjectId}/plans/${plan.id}`}
-                className="transition hover:-translate-y-0.5 hover:shadow-md"
+                className="transition hover:-translate-y-0.5"
               >
                 <PlanCard plan={plan} index={i} />
               </Link>
@@ -92,9 +88,9 @@ export function SubjectDetailPage() {
 
         <div className="mt-3 grid gap-6 lg:grid-cols-[1fr_360px]">
           {loadingDocs ? (
-            <Skeleton className="h-24" />
+            <Skeleton className="h-24 rounded-2xl" />
           ) : documents.length === 0 ? (
-            <p className="rounded-lg bg-white p-4 text-sm text-neutral-500 shadow-sm">
+            <p className="rounded-2xl border border-neutral-200 bg-white p-4 text-sm text-neutral-500">
               No documents attached yet.
             </p>
           ) : (
@@ -102,7 +98,7 @@ export function SubjectDetailPage() {
               {documents.map((doc) => (
                 <li
                   key={doc.id}
-                  className="flex items-center justify-between gap-3 rounded-lg bg-white px-4 py-3 shadow-sm"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-3"
                 >
                   <span className="truncate text-sm text-neutral-800">{doc.title}</span>
                   <StatusBadge status={doc.status} />
