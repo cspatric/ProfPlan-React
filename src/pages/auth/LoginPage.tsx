@@ -1,39 +1,34 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/features/auth/useAuth'
-import { errorMessage } from '@/lib/error-message'
+import { useForm } from '@/lib/useForm'
+import { all, email, required } from '@/lib/validation'
 
 type LocationState = { from?: { pathname: string } }
+
+const RULES = {
+  email: all(required('The email'), email),
+  // No length rule on sign in: the requirement applies to new passwords, and
+  // telling someone their existing one is too short is both wrong and useless.
+  password: required('The password'),
+}
 
 export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-
   const destination = (location.state as LocationState | null)?.from?.pathname ?? '/'
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    setError(null)
-    setSubmitting(true)
-
-    try {
-      await login({ email, password })
+  const form = useForm({
+    initial: { email: '', password: '' },
+    rules: RULES,
+    onSubmit: async (values) => {
+      await login({ email: values.email.trim(), password: values.password })
       navigate(destination, { replace: true })
-    } catch (e) {
-      setError(errorMessage(e))
-    } finally {
-      setSubmitting(false)
-    }
-  }
+    },
+  })
 
   return (
     <>
@@ -42,14 +37,13 @@ export function LoginPage() {
         <p className="mt-1 text-sm text-neutral-500">Sign in to your account</p>
       </header>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={form.handleSubmit} className="flex flex-col gap-4" noValidate>
         <Input
           label="Email:"
           type="email"
           autoComplete="email"
           required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          {...form.field('email')}
         />
 
         <div className="flex flex-col gap-1.5">
@@ -58,25 +52,24 @@ export function LoginPage() {
             type="password"
             autoComplete="current-password"
             required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            {...form.field('password')}
           />
 
           <Link
             to="/forgot-password"
-            className="self-end text-xs text-neutral-500 hover:text-indigo-600 hover:underline"
+            className="hover:text-brand-600 self-end text-xs text-neutral-500 hover:underline"
           >
             Forgot my password
           </Link>
         </div>
 
-        {error && (
+        {form.formError && (
           <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
+            {form.formError}
           </p>
         )}
 
-        <Button type="submit" loading={submitting} className="mt-2 w-full py-3">
+        <Button type="submit" loading={form.submitting} className="mt-2 w-full py-3">
           Sign In
         </Button>
       </form>

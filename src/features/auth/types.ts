@@ -28,4 +28,12 @@ export type AuthApi = {
   register: (payload: RegisterPayload) => Promise<User>
   me: () => Promise<User>
   logout: () => Promise<void>
+  /**
+   * Account recovery. The backend answers the request identically whether or
+   * not the address exists, so none of these can be used to find out who has
+   * an account; the screens must say the same thing back.
+   */
+  requestPasswordReset: (email: string) => Promise<void>
+  confirmPasswordReset: (token: string, password: string) => Promise<void>
+  confirmEmailVerification: (token: string) => Promise<void>
 }

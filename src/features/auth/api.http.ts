@@ -7,6 +7,9 @@ import type { AuthApi, LoginPayload, RegisterPayload, User } from './types'
  *   POST /auth/login     { email, password }         -> UserResponse (sets cookies)
  *   GET  /auth/me                                     -> UserResponse
  *   POST /auth/logout                                 -> { detail } (clears cookies)
+ *   POST /auth/password-reset          { email }       -> { detail } (202, always)
+ *   POST /auth/password-reset/confirm  { token, password } -> { detail }
+ *   POST /auth/email-verification/confirm { token }    -> { detail }
  *
  * The session is kept via an HttpOnly cookie; http() always sends credentials.
  */
@@ -47,5 +50,20 @@ export const httpAuthApi: AuthApi = {
 
   async logout() {
     await http('/auth/logout', { method: 'POST' })
+  },
+
+  async requestPasswordReset(email) {
+    await http('/auth/password-reset', { method: 'POST', body: { email } })
+  },
+
+  async confirmPasswordReset(token, password) {
+    await http('/auth/password-reset/confirm', {
+      method: 'POST',
+      body: { token, password },
+    })
+  },
+
+  async confirmEmailVerification(token) {
+    await http('/auth/email-verification/confirm', { method: 'POST', body: { token } })
   },
 }

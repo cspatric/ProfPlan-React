@@ -7,6 +7,9 @@ import { ProfilePage } from '@/pages/ProfilePage'
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
+import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
+import { VerifyEmailPage } from '@/pages/auth/VerifyEmailPage'
+import { ItemDetailPage } from '@/pages/plans/ItemDetailPage'
 import { NewPlanPage } from '@/pages/plans/NewPlanPage'
 import { PlanDetailPage } from '@/pages/plans/PlanDetailPage'
 import { NewSubjectPage } from '@/pages/subjects/NewSubjectPage'
@@ -26,6 +29,10 @@ export const router = createBrowserRouter([
           { path: '/login', element: <LoginPage /> },
           { path: '/register', element: <RegisterPage /> },
           { path: '/forgot-password', element: <ForgotPasswordPage /> },
+          // The two addresses the account emails link to; see
+          // auth/domain/emails.py on the backend, which builds them.
+          { path: '/reset-password', element: <ResetPasswordPage /> },
+          { path: '/verify-email', element: <VerifyEmailPage /> },
         ],
       },
     ],
@@ -43,6 +50,10 @@ export const router = createBrowserRouter([
           { path: '/subjects/:id', element: <SubjectDetailPage /> },
           { path: '/subjects/:id/plans/new', element: <NewPlanPage /> },
           { path: '/subjects/:id/plans/:planId', element: <PlanDetailPage /> },
+          {
+            path: '/subjects/:id/plans/:planId/items/:itemId',
+            element: <ItemDetailPage />,
+          },
           { path: '/library', element: <ComingSoonPage title="Library" /> },
           { path: '/profile', element: <ProfilePage /> },
         ],

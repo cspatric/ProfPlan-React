@@ -82,6 +82,18 @@ export const mockAuthApi: AuthApi = {
     return withoutPassword(account)
   },
 
+  async requestPasswordReset() {
+    await delay()
+  },
+
+  async confirmPasswordReset() {
+    await delay()
+  },
+
+  async confirmEmailVerification() {
+    await delay()
+  },
+
   async logout() {
     await delay(100)
     localStorage.removeItem(SESSION_KEY)
