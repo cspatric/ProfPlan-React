@@ -98,4 +98,11 @@ export const mockAuthApi: AuthApi = {
     await delay(100)
     localStorage.removeItem(SESSION_KEY)
   },
+
+  // The mock cannot stand in for a round trip through Google, so the button
+  // stays hidden rather than leading somewhere that does not exist.
+  async providers() {
+    await delay(50)
+    return { google: false }
+  },
 }

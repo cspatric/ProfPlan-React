@@ -1,6 +1,7 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { GoogleSignInButton } from '@/features/auth/GoogleSignInButton'
 import { useAuth } from '@/features/auth/useAuth'
 import { useForm } from '@/lib/useForm'
 import { all, email, required } from '@/lib/validation'
@@ -18,6 +19,12 @@ export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const [params] = useSearchParams()
+
+  // The Google callback cannot render a message: it is a redirect. When it
+  // refuses, it sends the browser back here with a flag, and this is where the
+  // person finds out why they are still on the sign-in page.
+  const googleFailed = params.get('oauth') === 'failed'
 
   const destination = (location.state as LocationState | null)?.from?.pathname ?? '/'
 
@@ -73,6 +80,15 @@ export function LoginPage() {
           Sign In
         </Button>
       </form>
+
+      {googleFailed && (
+        <p role="alert" className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          We could not sign you in with Google. If this address already has an account
+          here, sign in with your password instead.
+        </p>
+      )}
+
+      <GoogleSignInButton label="Sign in with Google" />
     </>
   )
 }

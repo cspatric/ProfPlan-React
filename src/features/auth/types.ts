@@ -18,6 +18,11 @@ export type RegisterPayload = {
   password: string
 }
 
+export type Providers = {
+  /** Whether the backend has Google credentials configured. */
+  google: boolean
+}
+
 /**
  * Authentication contract. The session lives in an HttpOnly cookie, so no
  * method returns a token: login/register only return the user and the
@@ -36,4 +41,9 @@ export type AuthApi = {
   requestPasswordReset: (email: string) => Promise<void>
   confirmPasswordReset: (token: string, password: string) => Promise<void>
   confirmEmailVerification: (token: string) => Promise<void>
+  /**
+   * Which external sign-in options this backend can offer. Asked at runtime
+   * because it depends on the deployment's configuration, not on this build.
+   */
+  providers: () => Promise<Providers>
 }

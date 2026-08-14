@@ -1,5 +1,5 @@
 import { http } from '@/lib/http'
-import type { AuthApi, LoginPayload, RegisterPayload, User } from './types'
+import type { AuthApi, LoginPayload, Providers, RegisterPayload, User } from './types'
 
 /**
  * Real adapter. Endpoints (prefixed by VITE_API_URL, e.g. /api/v1):
@@ -10,6 +10,7 @@ import type { AuthApi, LoginPayload, RegisterPayload, User } from './types'
  *   POST /auth/password-reset          { email }       -> { detail } (202, always)
  *   POST /auth/password-reset/confirm  { token, password } -> { detail }
  *   POST /auth/email-verification/confirm { token }    -> { detail }
+ *   GET  /auth/providers                              -> { google }
  *
  * The session is kept via an HttpOnly cookie; http() always sends credentials.
  */
@@ -65,5 +66,9 @@ export const httpAuthApi: AuthApi = {
 
   async confirmEmailVerification(token) {
     await http('/auth/email-verification/confirm', { method: 'POST', body: { token } })
+  },
+
+  async providers() {
+    return http<Providers>('/auth/providers')
   },
 }

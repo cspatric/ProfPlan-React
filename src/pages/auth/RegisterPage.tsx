@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { GoogleSignInButton } from '@/features/auth/GoogleSignInButton'
 import { useAuth } from '@/features/auth/useAuth'
 import { useForm } from '@/lib/useForm'
 import { LIMITS, all, email, maxLength, minLength, required } from '@/lib/validation'
@@ -99,6 +100,8 @@ export function RegisterPage() {
           Create Account
         </Button>
       </form>
+
+      <GoogleSignInButton label="Sign up with Google" />
     </>
   )
 }
