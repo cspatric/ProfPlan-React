@@ -6,6 +6,14 @@ export type Document = {
   subjectId: string
   title: string
   status: IngestionStatus
+  /**
+   * How far the indexing has got. All three are null until the text has been
+   * chunked, which is the first moment the size of the job is known.
+   */
+  chunksTotal: number | null
+  chunksDone: number | null
+  /** When this ingestion run started, ISO. The estimate is measured from it. */
+  startedAt: string | null
 }
 
 export type DocumentUploadPayload = {

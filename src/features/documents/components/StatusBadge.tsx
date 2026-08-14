@@ -1,4 +1,6 @@
-import type { IngestionStatus } from '../types'
+import { formatRemaining, progressRatio, remainingSeconds } from '../ingestion-estimate'
+import type { Sample } from '../ingestion-estimate'
+import type { Document, IngestionStatus } from '../types'
 
 type BadgeStatus = Exclude<IngestionStatus, 'processing'>
 
@@ -15,26 +17,70 @@ const LABELS: Record<BadgeStatus, string> = {
 }
 
 /**
- * "processing" gets an indeterminate progress bar instead of a text badge:
- * the backend doesn't expose a completion percentage for ingestion, only
- * the pending/processing/indexed/failed status.
+ * Where a document is in the ingestion.
+ *
+ * While it is being indexed this is a real progress bar with a real estimate,
+ * not the indeterminate one it used to be. Indexing a long document is minutes
+ * of embedding, and "processing" with a bar sliding back and forth says
+ * nothing about whether that means ten seconds or twenty minutes.
+ *
+ * It falls back to the sliding bar for the moments when there is genuinely
+ * nothing to measure: the text has not been chunked yet, or the first chunk
+ * has not landed.
  */
-export function StatusBadge({ status }: { status: IngestionStatus }) {
-  if (status === 'processing') {
+export function StatusBadge({
+  document,
+  samples = [],
+}: {
+  document: Document
+  /** Recent readings of this document's progress, for the estimate. */
+  samples?: Sample[]
+}) {
+  if (document.status !== 'processing') {
+    return (
+      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STYLES[document.status]}`}>
+        {LABELS[document.status]}
+      </span>
+    )
+  }
+
+  const ratio = progressRatio(document)
+  const remaining = remainingSeconds(document, samples)
+
+  if (ratio === null) {
     return (
       <div
         role="progressbar"
-        aria-label="Processing"
-        className="h-2 w-28 shrink-0 overflow-hidden rounded-full bg-neutral-200"
+        aria-label="Reading the document"
+        className="flex shrink-0 flex-col items-end gap-1"
       >
-        <div className="h-full w-1/3 rounded-full bg-indigo-500 animate-[indeterminate-progress_1.2s_ease-in-out_infinite]" />
+        <div className="h-1.5 w-28 overflow-hidden rounded-full bg-neutral-200">
+          <div className="bg-brand-500 h-full w-1/3 rounded-full animate-[indeterminate-progress_1.2s_ease-in-out_infinite]" />
+        </div>
+        <span className="text-[0.65rem] text-neutral-400">reading it</span>
       </div>
     )
   }
 
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STYLES[status]}`}>
-      {LABELS[status]}
-    </span>
+    <div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={document.chunksTotal ?? 0}
+      aria-valuenow={document.chunksDone ?? 0}
+      aria-label="Indexing"
+      className="flex shrink-0 flex-col items-end gap-1"
+    >
+      <div className="h-1.5 w-28 overflow-hidden rounded-full bg-neutral-200">
+        <div
+          className="bg-brand-500 h-full rounded-full transition-[width] duration-500"
+          style={{ width: `${Math.round(ratio * 100)}%` }}
+        />
+      </div>
+      <span className="text-[0.65rem] text-neutral-500">
+        {document.chunksDone} / {document.chunksTotal}
+        {remaining !== null && remaining > 0 && ` · ${formatRemaining(remaining)} left`}
+      </span>
+    </div>
   )
 }

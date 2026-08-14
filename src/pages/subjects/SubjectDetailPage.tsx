@@ -1,8 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { DocumentUploadForm } from '@/features/documents/components/DocumentUploadForm'
-import { StatusBadge } from '@/features/documents/components/StatusBadge'
+import { iconUrl } from '@/features/catalogs/types'
+import { useCatalogs } from '@/features/catalogs/useCatalogs'
+import { DocumentsPanel } from '@/features/documents/components/DocumentsPanel'
 import { useSubjectDocuments } from '@/features/documents/useSubjectDocuments'
 import { PlanCard } from '@/features/plans/components/PlanCard'
 import { useSubjectPlans } from '@/features/plans/useSubjectPlans'
@@ -13,6 +14,10 @@ export function SubjectDetailPage() {
   const subjectId = id ?? ''
 
   const { subject, loading: loadingSubject, error: subjectError } = useSubject(subjectId)
+  const { icons, colors } = useCatalogs()
+
+  const icon = icons.find((entry) => entry.id === subject?.iconId)
+  const color = colors.find((entry) => entry.id === subject?.colorId)
   const { forSubject: subjectPlans, loading: loadingPlans } = useSubjectPlans(subjectId)
   const { documents, loading: loadingDocs, upload, uploading } =
     useSubjectDocuments(subjectId)
@@ -23,7 +28,7 @@ export function SubjectDetailPage() {
         <p role="alert" className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
           {subjectError}
         </p>
-        <Link to="/subjects" className="mt-4 inline-block text-sm text-indigo-600 hover:underline">
+        <Link to="/subjects" className="text-brand-600 mt-4 inline-block text-sm hover:underline">
           Back to Subjects
         </Link>
       </div>
@@ -35,7 +40,7 @@ export function SubjectDetailPage() {
       <div>
         <Link
           to="/subjects"
-          className="text-xs text-neutral-500 hover:text-indigo-600 hover:underline"
+          className="hover:text-brand-600 text-xs text-neutral-500 hover:underline"
         >
           ← Subjects
         </Link>
@@ -43,73 +48,84 @@ export function SubjectDetailPage() {
         {loadingSubject ? (
           <Skeleton className="mt-2 h-7 w-64" />
         ) : (
-          <h1 className="mt-1 text-lg font-bold text-indigo-500">{subject?.name}</h1>
+          <div className="mt-1 flex items-center gap-3">
+            {/* The same mark as on the card, so the two pages agree. */}
+            {(icon || color) && (
+              <span
+                aria-hidden
+                className="text-brand-600 bg-brand-50 grid size-10 shrink-0 place-items-center rounded-xl text-base font-semibold"
+                style={color ? { backgroundColor: color.hex, color: '#1f2937' } : undefined}
+              >
+                {icon ? (
+                  <img src={iconUrl(icon.filePath)} alt="" className="size-6" />
+                ) : (
+                  (subject?.name ?? '?').charAt(0).toUpperCase()
+                )}
+              </span>
+            )}
+            <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+              {subject?.name}
+            </h1>
+          </div>
         )}
       </div>
 
-      <section>
-        <div className="flex items-center justify-between gap-4">
-          <SectionTitle>My Study Plans</SectionTitle>
+      {/*
+        Plans take the page; the documents sit alongside as a rail. They are
+        support for the plans rather than a second subject of their own, and
+        the rail drops under the plans on a narrow screen.
+      */}
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+        <section>
+          <div className="flex items-center justify-between gap-4">
+            <SectionTitle>My Study Plans</SectionTitle>
 
-          <Link
-            to={`/subjects/${subjectId}/plans/new`}
-            className="rounded-full bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-          >
-            Create Plan
-          </Link>
-        </div>
+            <Link
+              to={`/subjects/${subjectId}/plans/new`}
+              className="rounded-control bg-brand-500 hover:bg-brand-600 focus-visible:outline-brand-500 px-4 py-2 text-sm font-semibold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              Create Plan
+            </Link>
+          </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {loadingPlans ? (
-            Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)
-          ) : subjectPlans.length === 0 ? (
-            <p className="text-sm text-neutral-500">
-              No study plans created yet for this subject.
-            </p>
-          ) : (
-            subjectPlans.map((plan, i) => (
-              <Link
-                key={plan.id}
-                to={`/subjects/${subjectId}/plans/${plan.id}`}
-                className="transition hover:-translate-y-0.5"
-              >
-                <PlanCard plan={plan} index={i} />
-              </Link>
-            ))
-          )}
-        </div>
-      </section>
-
-      <section>
-        <SectionTitle>Subject Documents</SectionTitle>
-        <p className="mt-1 text-xs text-neutral-500">
-          Reference material the AI can use to generate plans (RAG).
-        </p>
-
-        <div className="mt-3 grid gap-6 lg:grid-cols-[1fr_360px]">
-          {loadingDocs ? (
-            <Skeleton className="h-24 rounded-2xl" />
-          ) : documents.length === 0 ? (
-            <p className="rounded-2xl border border-neutral-200 bg-white p-4 text-sm text-neutral-500">
-              No documents attached yet.
-            </p>
-          ) : (
-            <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto pr-1">
-              {documents.map((doc) => (
-                <li
-                  key={doc.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-3"
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {loadingPlans ? (
+              Array.from({ length: 2 }, (_, i) => (
+                <Skeleton key={i} className="rounded-card h-20" />
+              ))
+            ) : subjectPlans.length === 0 ? (
+              <p className="text-sm text-neutral-500">
+                No study plans created yet for this subject.
+              </p>
+            ) : (
+              subjectPlans.map((plan, i) => (
+                <Link
+                  key={plan.id}
+                  to={`/subjects/${subjectId}/plans/${plan.id}`}
+                  className="transition hover:-translate-y-0.5"
                 >
-                  <span className="truncate text-sm text-neutral-800">{doc.title}</span>
-                  <StatusBadge status={doc.status} />
-                </li>
-              ))}
-            </ul>
-          )}
+                  <PlanCard plan={plan} index={i} />
+                </Link>
+              ))
+            )}
+          </div>
+        </section>
 
-          <DocumentUploadForm uploading={uploading} onUpload={upload} />
-        </div>
-      </section>
+        <aside>
+          <SectionTitle hint="Reference material the AI can use to generate plans (RAG).">
+            Subject Documents
+          </SectionTitle>
+
+          <div className="mt-4">
+            <DocumentsPanel
+              documents={documents}
+              loading={loadingDocs}
+              uploading={uploading}
+              onUpload={upload}
+            />
+          </div>
+        </aside>
+      </div>
     </div>
   )
 }

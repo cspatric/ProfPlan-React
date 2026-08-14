@@ -3,6 +3,9 @@ export type Subject = {
   name: string
   description: string
   knowledgeArea: string | null
+  /** Chosen from the seeded catalogues (backend: /icons and /colors). */
+  iconId: string | null
+  colorId: string | null
 }
 
 /** Body accepted by POST /subjects (see Postman: Subjects / Create Subject). */
@@ -10,6 +13,8 @@ export type SubjectCreatePayload = {
   name: string
   description?: string
   knowledge_area?: string
+  icon_id?: string
+  color_id?: string
 }
 
 /** Contract that any subjects adapter must fulfill. */

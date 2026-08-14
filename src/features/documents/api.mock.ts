@@ -45,6 +45,9 @@ export const mockDocumentsApi: DocumentsApi = {
       subjectId,
       title: title || file.name,
       status: 'pending',
+      chunksTotal: null,
+      chunksDone: null,
+      startedAt: null,
     }
     writeDocuments([...readDocuments(), document])
     simulateIngestion(document.id)

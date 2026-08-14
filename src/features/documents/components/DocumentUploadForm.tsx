@@ -1,9 +1,14 @@
-import { useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { LIMITS, all, maxLength, required } from '@/lib/validation'
 import { ACCEPTED_EXTENSIONS, MAX_SIZE_MB } from '../types'
 
+/**
+ * The same two checks the backend makes on the way in (extension and size),
+ * made here so a 40 MB file is refused before it is uploaded rather than
+ * after.
+ */
 function validateFile(file: File): string | null {
   const extension = `.${file.name.split('.').pop()?.toLowerCase()}`
   if (!ACCEPTED_EXTENSIONS.includes(extension)) {
@@ -15,16 +20,28 @@ function validateFile(file: File): string | null {
   return null
 }
 
+const validateTitle = all(
+  required('The title'),
+  maxLength(LIMITS.documentTitle.max, 'The title'),
+)
+
 export function DocumentUploadForm({
   uploading,
   onUpload,
 }: {
   uploading: boolean
-  onUpload: (payload: { title: string; file: File }) => Promise<void>
+  // The result is the caller's business, not the form's: the subject page
+  // ignores it, the plan page selects the document it gets back.
+  onUpload: (payload: { title: string; file: File }) => Promise<unknown>
 }) {
+  // Unique per instance: the label points at the input by id, and a fixed
+  // one would make a second form on the same page steal the first's clicks.
+  const fileId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
+  const titleRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [title, setTitle] = useState('')
+  const [titleError, setTitleError] = useState<string | undefined>()
   const [error, setError] = useState<string | null>(null)
 
   function handleSelectFile(selected: File | null) {
@@ -47,14 +64,30 @@ export function DocumentUploadForm({
     if (!title) setTitle(selected.name.replace(/\.[^.]+$/, ''))
   }
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    if (!file) return
+  function changeTitle(value: string) {
+    setTitle(value)
+    // Same rule as everywhere else: only re-check what is already complaining.
+    if (titleError) setTitleError(validateTitle(value) ?? undefined)
+  }
+
+  async function handleSubmit() {
+    if (!file) {
+      setError('Choose a file first')
+      return
+    }
+
+    const problem = validateTitle(title)
+    if (problem) {
+      setTitleError(problem)
+      titleRef.current?.focus()
+      return
+    }
 
     try {
-      await onUpload({ title: title || file.name, file })
+      await onUpload({ title: title.trim(), file })
       setFile(null)
       setTitle('')
+      setTitleError(undefined)
       if (inputRef.current) inputRef.current.value = ''
     } catch {
       // error message is already exposed by the hook (via the page's error prop)
@@ -62,17 +95,22 @@ export function DocumentUploadForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-5"
-    >
-      <p className="text-xs font-medium text-neutral-500">
-        Attach reference material for the AI to use (RAG)
-      </p>
+    /*
+      Deliberately not a <form>.
 
+      It is rendered inside the plan form, and a form nested in a form is
+      invalid HTML: the upload button ends up submitting the wrong one, which
+      is exactly how the upload silently did nothing there. A div with an
+      ordinary button belongs anywhere, so this component has one owner less
+      to worry about. Enter in the title still uploads, handled below.
+
+      It also carries no card of its own: whatever hosts it provides the
+      surface.
+    */
+    <div className="flex flex-col gap-3">
       <label
-        htmlFor="document-file"
-        className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-neutral-300 px-4 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40"
+        htmlFor={fileId}
+        className="rounded-card hover:border-brand-400 hover:bg-brand-50/40 flex cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-neutral-300 px-4 py-8 text-center transition"
       >
         <span className="text-sm font-medium text-neutral-700">
           {file ? file.name : 'Click to choose a file'}
@@ -83,8 +121,9 @@ export function DocumentUploadForm({
       </label>
       <input
         ref={inputRef}
-        id="document-file"
+        id={fileId}
         type="file"
+        data-file-input
         accept={ACCEPTED_EXTENSIONS.join(',')}
         className="sr-only"
         onChange={(e) => handleSelectFile(e.target.files?.[0] ?? null)}
@@ -94,9 +133,20 @@ export function DocumentUploadForm({
         <Input
           label="Document title:"
           required
-          maxLength={255}
+          ref={titleRef}
+          data-field="title"
+          maxLength={LIMITS.documentTitle.max}
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          error={titleError}
+          onChange={(e) => changeTitle(e.target.value)}
+          onBlur={() => setTitleError(validateTitle(title) ?? undefined)}
+          onKeyDown={(e) => {
+            // What the removed <form> used to give for free.
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              handleSubmit()
+            }
+          }}
         />
       )}
 
@@ -106,9 +156,15 @@ export function DocumentUploadForm({
         </p>
       )}
 
-      <Button type="submit" loading={uploading} disabled={!file} className="self-end px-6">
+      <Button
+        type="button"
+        onClick={handleSubmit}
+        loading={uploading}
+        disabled={!file}
+        className="self-end px-6"
+      >
         Upload
       </Button>
-    </form>
+    </div>
   )
 }

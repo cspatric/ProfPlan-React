@@ -8,9 +8,8 @@ import type { Subject, SubjectsApi } from './types'
  *   POST /subjects                 -> SubjectResponse (201)
  * The session (HttpOnly cookie) is sent automatically by http().
  *
- * The schema also accepts icon_id/color_id (UUIDs), but the backend doesn't
- * expose a catalog to resolve them yet ("soft references, no target tables
- * yet" in the model) — so the frontend doesn't send them.
+ * icon_id/color_id point at the seeded catalogues, which the backend does
+ * expose (GET /icons, GET /colors); see features/catalogs.
  */
 
 type SubjectResponse = {
@@ -18,6 +17,8 @@ type SubjectResponse = {
   name: string
   description: string | null
   knowledge_area: string | null
+  icon_id: string | null
+  color_id: string | null
 }
 
 const PAGINATION = '?limit=50&offset=0'
@@ -28,6 +29,8 @@ function toSubject(s: SubjectResponse): Subject {
     name: s.name,
     description: s.description ?? '',
     knowledgeArea: s.knowledge_area,
+    iconId: s.icon_id,
+    colorId: s.color_id,
   }
 }
 

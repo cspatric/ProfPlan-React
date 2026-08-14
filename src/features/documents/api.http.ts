@@ -13,10 +13,21 @@ type DocumentResponse = {
   subject_id: string
   title: string
   ingestion_status: IngestionStatus
+  ingestion_chunks_total: number | null
+  ingestion_chunks_done: number | null
+  ingestion_started_at: string | null
 }
 
 function toDocument(d: DocumentResponse): Document {
-  return { id: d.uuid, subjectId: d.subject_id, title: d.title, status: d.ingestion_status }
+  return {
+    id: d.uuid,
+    subjectId: d.subject_id,
+    title: d.title,
+    status: d.ingestion_status,
+    chunksTotal: d.ingestion_chunks_total,
+    chunksDone: d.ingestion_chunks_done,
+    startedAt: d.ingestion_started_at,
+  }
 }
 
 export const httpDocumentsApi: DocumentsApi = {

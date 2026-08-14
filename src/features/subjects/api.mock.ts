@@ -10,9 +10,23 @@ import type { Subject, SubjectsApi } from './types'
 const STORAGE_KEY = 'mock:subjects'
 
 const SEED: Subject[] = [
-  { id: '1', name: 'Mathematic', description: 'Mathematic Class', knowledgeArea: 'STEM' },
-  { id: '2', name: 'Portuguese', description: 'Portuguese Class', knowledgeArea: 'Humanities' },
-  { id: '3', name: 'Sports', description: 'Sports Class', knowledgeArea: null },
+  {
+    id: '1',
+    name: 'Mathematic',
+    description: 'Mathematic Class',
+    knowledgeArea: 'STEM',
+    iconId: 'i1',
+    colorId: 'c1',
+  },
+  {
+    id: '2',
+    name: 'Portuguese',
+    description: 'Portuguese Class',
+    knowledgeArea: 'Humanities',
+    iconId: null,
+    colorId: 'c2',
+  },
+  { id: '3', name: 'Sports', description: 'Sports Class', knowledgeArea: null, iconId: null, colorId: null },
 ]
 
 const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -50,6 +64,8 @@ export const mockSubjectsApi: SubjectsApi = {
       name: payload.name,
       description: payload.description ?? '',
       knowledgeArea: payload.knowledge_area ?? null,
+      iconId: payload.icon_id ?? null,
+      colorId: payload.color_id ?? null,
     }
     writeSubjects([...readSubjects(), subject])
     return subject

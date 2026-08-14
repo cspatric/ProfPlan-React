@@ -56,12 +56,14 @@ export function useSubjectDocuments(subjectId: string) {
     return () => clearInterval(id)
   }, [inProgress])
 
+  /** Returns the created document, so a caller can select it right away. */
   async function upload(payload: { title: string; file: File }) {
     setError(null)
     setUploading(true)
     try {
       const document = await documentsApi.upload({ subjectId, ...payload })
       setDocuments((current) => [...current, document])
+      return document
     } catch (e) {
       setError(errorMessage(e))
       throw e
