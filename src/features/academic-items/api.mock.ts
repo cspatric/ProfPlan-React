@@ -41,4 +41,11 @@ export const mockAcademicItemsApi: AcademicItemsApi = {
     if (!item) throw new Error('Academic item not found')
     return item
   },
+
+  // The seed was written by hand rather than generated from documents, so the
+  // honest answer here is none, which is also the case the panel has to draw.
+  async sources() {
+    await delay(150)
+    return []
+  },
 }

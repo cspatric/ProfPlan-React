@@ -2,8 +2,10 @@ import { Link, useParams } from 'react-router-dom'
 import { ClipboardCheckIcon, DownloadIcon, FileTextIcon } from '@/components/ui/Icon'
 import { Markdown } from '@/components/ui/Markdown'
 import { Skeleton } from '@/components/ui/Skeleton'
+import { SourcesPanel } from '@/features/academic-items/components/SourcesPanel'
 import { useAcademicItem } from '@/features/academic-items/useAcademicItem'
 import { isPending } from '@/features/academic-items/useAcademicItemsByPlan'
+import { useItemSources } from '@/features/academic-items/useItemSources'
 import { useModulesByPlan } from '@/features/modules/useModulesByPlan'
 import { useSubject } from '@/features/subjects/useSubject'
 import { formatDay } from '@/lib/date'
@@ -36,6 +38,10 @@ export function ItemDetailPage() {
   const { subject } = useSubject(subjectId)
   const { item, loading, error } = useAcademicItem(itemId ?? '')
   const { modules } = useModulesByPlan(planId ?? '')
+  // Only once the material exists: the sources are written at the same moment
+  // as the body, so asking earlier would answer "none" about an activity that
+  // is still being written.
+  const { sources, loaded } = useItemSources(itemId ?? '', Boolean(item?.content))
 
   const module = modules.find((m) => m.id === item?.moduleId) ?? null
   const Icon = item?.isGraded ? ClipboardCheckIcon : FileTextIcon
@@ -150,50 +156,57 @@ export function ItemDetailPage() {
           )}
         </article>
 
-        <aside className="rounded-card bg-surface flex flex-col gap-4 p-5">
-          <h2 className="text-xs font-semibold tracking-wide text-neutral-400 uppercase">
-            About this activity
-          </h2>
+        <div className="flex flex-col gap-6">
+          <aside className="rounded-card bg-surface flex flex-col gap-4 p-5">
+            <h2 className="text-xs font-semibold tracking-wide text-neutral-400 uppercase">
+              About this activity
+            </h2>
 
-          {loading ? (
-            <Skeleton className="h-40" />
-          ) : (
-            <dl className="flex flex-col gap-3.5">
-              <Row label="Type">
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    item?.isGraded
-                      ? 'bg-rose-100 text-rose-700'
-                      : 'bg-brand-100 text-brand-700'
-                  }`}
-                >
-                  {item?.isGraded ? 'Evaluation' : 'Activity'}
-                </span>
-              </Row>
-
-              <Row label="Date">
-                {item?.startsAt
-                  ? item.endsAt && item.endsAt !== item.startsAt
-                    ? `${formatDay(item.startsAt)} → ${formatDay(item.endsAt)}`
-                    : formatDay(item.startsAt)
-                  : 'Not scheduled'}
-              </Row>
-
-              {module && (
-                <Row label="Module">
-                  <span className="block">{module.title}</span>
-                  <span className="text-xs text-neutral-500">
-                    {formatDay(module.startAt)} → {formatDay(module.endsAt)}
+            {loading ? (
+              <Skeleton className="h-40" />
+            ) : (
+              <dl className="flex flex-col gap-3.5">
+                <Row label="Type">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                      item?.isGraded
+                        ? 'bg-rose-100 text-rose-700'
+                        : 'bg-brand-100 text-brand-700'
+                    }`}
+                  >
+                    {item?.isGraded ? 'Evaluation' : 'Activity'}
                   </span>
                 </Row>
-              )}
 
-              {subject && <Row label="Subject">{subject.name}</Row>}
+                <Row label="Date">
+                  {item?.startsAt
+                    ? item.endsAt && item.endsAt !== item.startsAt
+                      ? `${formatDay(item.startsAt)} → ${formatDay(item.endsAt)}`
+                      : formatDay(item.startsAt)
+                    : 'Not scheduled'}
+                </Row>
 
-              {item?.description && <Row label="Summary">{item.description}</Row>}
-            </dl>
-          )}
-        </aside>
+                {module && (
+                  <Row label="Module">
+                    <span className="block">{module.title}</span>
+                    <span className="text-xs text-neutral-500">
+                      {formatDay(module.startAt)} → {formatDay(module.endsAt)}
+                    </span>
+                  </Row>
+                )}
+
+                {subject && <Row label="Subject">{subject.name}</Row>}
+
+                {item?.description && <Row label="Summary">{item.description}</Row>}
+              </dl>
+            )}
+          </aside>
+
+          {/* Only for material the AI wrote. A hand-made activity has no
+              sources and never claimed to, so saying "no source document"
+              about it would answer a question nobody asked. */}
+          {item?.generationStatus && <SourcesPanel sources={sources} loaded={loaded} />}
+        </div>
       </div>
     </div>
   )

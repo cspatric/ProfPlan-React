@@ -21,8 +21,27 @@ export type AcademicItem = {
   generationStatus: 'pending' | 'processing' | 'completed' | 'failed' | null
 }
 
+/** A passage the AI was given before it wrote an activity. */
+export type ItemSource = {
+  /** 1-based, and the number the prompt used, so "[2]" in the text is rank 2. */
+  rank: number
+  documentId: string | null
+  /** Null when the document has since been deleted; the passage still stands. */
+  documentTitle: string | null
+  /** Heading breadcrumb, e.g. "Chapter 2 > Gradient Descent". */
+  section: string | null
+  excerpt: string
+  /** Cosine similarity to the request, 1 being identical. */
+  similarity: number | null
+}
+
 /** Contract that any academic-items adapter must fulfill. */
 export type AcademicItemsApi = {
   listByModule: (moduleId: string) => Promise<AcademicItem[]>
   getById: (itemId: string) => Promise<AcademicItem>
+  /**
+   * What the activity was written from. An empty array is a real answer: the
+   * activity was written with no document behind it.
+   */
+  sources: (itemId: string) => Promise<ItemSource[]>
 }

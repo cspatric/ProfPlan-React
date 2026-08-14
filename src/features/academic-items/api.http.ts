@@ -1,10 +1,11 @@
 import { http } from '@/lib/http'
-import type { AcademicItem, AcademicItemsApi } from './types'
+import type { AcademicItem, AcademicItemsApi, ItemSource } from './types'
 
 /**
  * Real adapter. Endpoint (prefixed by VITE_API_URL, e.g. /api/v1):
  *   GET /academic-items?module_id=&limit=&offset=  -> AcademicItemResponse[]
  *   GET /academic-items/{item_id}                  -> AcademicItemResponse
+ *   GET /academic-items/{item_id}/sources          -> ItemSourceResponse[]
  */
 
 type AcademicItemResponse = {
@@ -44,6 +45,15 @@ function toAcademicItem(a: AcademicItemResponse): AcademicItem {
   }
 }
 
+type ItemSourceResponse = {
+  rank: number
+  document_id: string | null
+  document_title: string | null
+  section: string | null
+  excerpt: string
+  similarity: number | null
+}
+
 export const httpAcademicItemsApi: AcademicItemsApi = {
   async listByModule(moduleId) {
     const data = await http<AcademicItemResponse[]>(
@@ -54,5 +64,19 @@ export const httpAcademicItemsApi: AcademicItemsApi = {
 
   async getById(itemId) {
     return toAcademicItem(await http<AcademicItemResponse>(`/academic-items/${itemId}`))
+  },
+
+  async sources(itemId) {
+    const data = await http<ItemSourceResponse[]>(`/academic-items/${itemId}/sources`)
+    return data.map(
+      (s): ItemSource => ({
+        rank: s.rank,
+        documentId: s.document_id,
+        documentTitle: s.document_title,
+        section: s.section,
+        excerpt: s.excerpt,
+        similarity: s.similarity,
+      }),
+    )
   },
 }
