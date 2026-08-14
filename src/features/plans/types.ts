@@ -1,3 +1,31 @@
+import type { ItemKind } from './item-kinds'
+
+/** How demanding the plan should be (backend enum: plan_level). */
+export type PlanLevel = 'introductory' | 'intermediate' | 'advanced'
+
+/**
+ * The hints paraphrase what each level tells the planner (backend:
+ * `_LEVEL_GUIDANCE` in `generation/domain/plan_brief.py`), because the label
+ * alone does not say what will actually change in the plan.
+ */
+export const PLAN_LEVELS: { value: PlanLevel; label: string; hint: string }[] = [
+  {
+    value: 'introductory',
+    label: 'Introductory',
+    hint: 'No prior contact, every term defined, breadth over depth',
+  },
+  {
+    value: 'intermediate',
+    label: 'Intermediate',
+    hint: 'Basics assumed, time spent applying them',
+  },
+  {
+    value: 'advanced',
+    label: 'Advanced',
+    hint: 'Fluency assumed, depth, edge cases and open problems',
+  },
+]
+
 /** Teaching plan for a subject (backend: teaching_plans module, /plans route). */
 export type Plan = {
   id: string
@@ -6,6 +34,13 @@ export type Plan = {
   endsAt: string
   classDurationMinutes: number
   classPerWeek: number
+  // What the plan should be, beyond its calendar. All optional, and all of
+  // them are handed to the AI planner when the plan is created.
+  level: PlanLevel | null
+  audience: string | null
+  objectives: string | null
+  priorKnowledge: string | null
+  resources: string | null
 }
 
 /**
@@ -19,7 +54,28 @@ export type PlanCreatePayload = {
   ends_at: string
   class_duration: number
   class_per_week: number
+  level?: PlanLevel
+  audience?: string
+  objectives?: string
+  prior_knowledge?: string
+  resources?: string
   input?: string
+  /**
+   * Which of the subject's documents the AI should generate from. The backend
+   * scopes the RAG search to exactly these (see the `content_ids` path in
+   * `generation/application/service.py`); sending none leaves the search over
+   * every document the user owns.
+   */
+  document_ids?: string[]
+  /**
+   * What the plan should be made of. A count left out means "planner decides";
+   * a count of 0 means "none of that kind". `item_kinds` restricts which kinds
+   * may appear at all, and empty means any.
+   */
+  activity_count?: number
+  exam_count?: number
+  assignment_count?: number
+  item_kinds?: ItemKind[]
 }
 
 /** Contract that any plans adapter must fulfill. */

@@ -18,6 +18,11 @@ const SEED: Plan[] = [
     endsAt: '2026-06-26',
     classDurationMinutes: 50,
     classPerWeek: 3,
+    level: 'intermediate',
+    audience: '9th grade',
+    objectives: 'Solve quadratic equations and read their graphs',
+    priorKnowledge: 'Arithmetic and first-degree equations',
+    resources: 'Classroom with a projector',
   },
   {
     id: 'p2',
@@ -26,6 +31,11 @@ const SEED: Plan[] = [
     endsAt: '2026-12-11',
     classDurationMinutes: 50,
     classPerWeek: 2,
+  level: null,
+    audience: null,
+    objectives: null,
+    priorKnowledge: null,
+    resources: null,
   },
   {
     id: 'p3',
@@ -34,6 +44,11 @@ const SEED: Plan[] = [
     endsAt: '2026-06-26',
     classDurationMinutes: 45,
     classPerWeek: 4,
+  level: null,
+    audience: null,
+    objectives: null,
+    priorKnowledge: null,
+    resources: null,
   },
 ]
 
@@ -65,6 +80,11 @@ export const mockPlansApi: PlansApi = {
       endsAt: payload.ends_at,
       classDurationMinutes: payload.class_duration,
       classPerWeek: payload.class_per_week,
+      level: payload.level ?? null,
+      audience: payload.audience ?? null,
+      objectives: payload.objectives ?? null,
+      priorKnowledge: payload.prior_knowledge ?? null,
+      resources: payload.resources ?? null,
     }
     writePlans([...readPlans(), plan])
     return plan

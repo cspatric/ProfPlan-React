@@ -1,5 +1,5 @@
 import { http } from '@/lib/http'
-import type { Plan, PlanCreatePayload, PlansApi } from './types'
+import type { Plan, PlanCreatePayload, PlanLevel, PlansApi } from './types'
 
 /**
  * Real adapter. Endpoints (prefixed by VITE_API_URL, e.g. /api/v1):
@@ -14,6 +14,11 @@ type PlanResponse = {
   ends_at: string
   class_duration: number
   class_per_week: number
+  level: PlanLevel | null
+  audience: string | null
+  objectives: string | null
+  prior_knowledge: string | null
+  resources: string | null
 }
 
 function toPlan(p: PlanResponse): Plan {
@@ -24,6 +29,11 @@ function toPlan(p: PlanResponse): Plan {
     endsAt: p.ends_at,
     classDurationMinutes: p.class_duration,
     classPerWeek: p.class_per_week,
+    level: p.level,
+    audience: p.audience,
+    objectives: p.objectives,
+    priorKnowledge: p.prior_knowledge,
+    resources: p.resources,
   }
 }
 

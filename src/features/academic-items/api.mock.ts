@@ -14,6 +14,7 @@ const SEED: AcademicItem[] = [
     endsAt: '2026-02-10',
     isGraded: false,
     content: 'Covers the core definitions and worked examples for this module.',
+    generationStatus: 'completed',
   },
   {
     id: 'ai2',
@@ -24,6 +25,7 @@ const SEED: AcademicItem[] = [
     endsAt: '2026-02-24',
     isGraded: true,
     content: '10 questions covering everything seen in this module.',
+    generationStatus: 'completed',
   },
 ]
 
@@ -31,5 +33,12 @@ export const mockAcademicItemsApi: AcademicItemsApi = {
   async listByModule(moduleId) {
     await delay()
     return SEED.filter((a) => a.moduleId === moduleId)
+  },
+
+  async getById(itemId) {
+    await delay()
+    const item = SEED.find((a) => a.id === itemId)
+    if (!item) throw new Error('Academic item not found')
+    return item
   },
 }

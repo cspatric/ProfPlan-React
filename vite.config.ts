@@ -29,6 +29,13 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true, // rewrites Host to the target (Traefik routes by Host)
           cookieDomainRewrite: '', // pins the cookie to the dev server's host
         },
+        // The icon catalog's SVGs are served by the API from /static, outside
+        // the /api prefix. Without this they fall through to Vite's index.html
+        // and every subject icon renders as a broken image.
+        '/static': {
+          target: apiTarget,
+          changeOrigin: true,
+        },
       },
     },
   }
