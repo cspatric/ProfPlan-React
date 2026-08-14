@@ -4,6 +4,7 @@ import { AuthLayout } from '@/layouts/AuthLayout'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { ProfilePage } from '@/pages/ProfilePage'
+import { SetPasswordPage } from '@/pages/SetPasswordPage'
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
           },
           { path: '/library', element: <ComingSoonPage title="Library" /> },
           { path: '/profile', element: <ProfilePage /> },
+          { path: '/set-password', element: <SetPasswordPage /> },
         ],
       },
     ],

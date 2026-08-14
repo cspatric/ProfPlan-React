@@ -1,5 +1,12 @@
 import { http } from '@/lib/http'
-import type { AuthApi, LoginPayload, Providers, RegisterPayload, User } from './types'
+import type {
+  AuthApi,
+  LoginPayload,
+  Providers,
+  RegisterPayload,
+  SetPasswordPayload,
+  User,
+} from './types'
 
 /**
  * Real adapter. Endpoints (prefixed by VITE_API_URL, e.g. /api/v1):
@@ -11,6 +18,7 @@ import type { AuthApi, LoginPayload, Providers, RegisterPayload, User } from './
  *   POST /auth/password-reset/confirm  { token, password } -> { detail }
  *   POST /auth/email-verification/confirm { token }    -> { detail }
  *   GET  /auth/providers                              -> { google }
+ *   POST /auth/password  { password, current_password? } -> { detail, sessions_ended }
  *
  * The session is kept via an HttpOnly cookie; http() always sends credentials.
  */
@@ -23,6 +31,7 @@ type UserResponse = {
   profile_picture: string | null
   role: string
   status: string
+  has_password: boolean
 }
 
 function toUser(response: UserResponse): User {
@@ -33,6 +42,7 @@ function toUser(response: UserResponse): User {
     profilePicture: response.profile_picture,
     role: response.role,
     status: response.status,
+    hasPassword: response.has_password,
   }
 }
 
@@ -70,5 +80,15 @@ export const httpAuthApi: AuthApi = {
 
   async providers() {
     return http<Providers>('/auth/providers')
+  },
+
+  async setPassword({ password, currentPassword }: SetPasswordPayload) {
+    const { sessions_ended } = await http<{ detail: string; sessions_ended: boolean }>(
+      '/auth/password',
+      { method: 'POST', body: { password, current_password: currentPassword ?? null } },
+    )
+    // True on a change, false on a first password: the backend cleared the
+    // cookies in the first case, so the app has to stop pretending otherwise.
+    return sessions_ended
   },
 }

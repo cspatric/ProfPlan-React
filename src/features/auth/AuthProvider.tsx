@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { authApi } from './api'
 import { AuthContext } from './auth-context'
 import type { AuthContextValue } from './auth-context'
-import type { LoginPayload, RegisterPayload, User } from './types'
+import type { LoginPayload, RegisterPayload, SetPasswordPayload, User } from './types'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -39,6 +39,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await authApi.register(payload))
   }, [])
 
+  const setPassword = useCallback(async (payload: SetPasswordPayload) => {
+    const sessionEnded = await authApi.setPassword(payload)
+    // On a change the backend revoked every session and cleared the cookies,
+    // so holding on to the user here would show an app that no longer works.
+    // On a first password only the flag changed, and it is the flag the
+    // prompt to set one is drawn from.
+    setUser((current) =>
+      sessionEnded || current === null ? null : { ...current, hasPassword: true },
+    )
+    return sessionEnded
+  }, [])
+
   const logout = useCallback(async () => {
     // Clears the session on the server (the HttpOnly cookie can't be
     // cleared by JS). Even if the call fails, logs out locally.
@@ -57,8 +69,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       register,
       logout,
+      setPassword,
     }),
-    [user, loading, login, register, logout],
+    [user, loading, login, register, logout, setPassword],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

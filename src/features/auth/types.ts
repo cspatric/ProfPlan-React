@@ -5,6 +5,12 @@ export type User = {
   profilePicture: string | null
   role: string
   status: string
+  /**
+   * False for an account created by signing in with Google, which has no
+   * password at all. The app offers to set one rather than leaving the person
+   * to discover on the sign-in page that theirs does not work.
+   */
+  hasPassword: boolean
 }
 
 export type LoginPayload = {
@@ -16,6 +22,12 @@ export type RegisterPayload = {
   name: string
   email: string
   password: string
+}
+
+export type SetPasswordPayload = {
+  password: string
+  /** Required only when the account already has a password. */
+  currentPassword?: string
 }
 
 export type Providers = {
@@ -46,4 +58,10 @@ export type AuthApi = {
    * because it depends on the deployment's configuration, not on this build.
    */
   providers: () => Promise<Providers>
+  /**
+   * Sets the first password, or changes an existing one. Resolves to whether
+   * the sessions were ended, which happens on a change and not on a first
+   * password: the caller has to send the person back to the sign-in page.
+   */
+  setPassword: (payload: SetPasswordPayload) => Promise<boolean>
 }

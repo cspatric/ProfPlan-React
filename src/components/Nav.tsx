@@ -160,6 +160,24 @@ export function Nav({ children }: { children: ReactNode }) {
           </div>
         </header>
 
+        {/* An account that came from Google has no password, so Google is
+            the only way back in. Saying so here, once, beats letting the
+            person find out on the sign-in page that theirs does not work. */}
+        {user && !user.hasPassword && (
+          <div className="rounded-card mt-4 flex flex-wrap items-center gap-3 border border-amber-200 bg-amber-50 px-4 py-3">
+            <p className="flex-1 text-sm text-amber-900">
+              Your account has no password yet. Set one to sign in with your email as
+              well as with Google.
+            </p>
+            <Link
+              to="/set-password"
+              className="rounded-control bg-brand-500 hover:bg-brand-600 px-3.5 py-1.5 text-sm font-semibold text-white transition"
+            >
+              Set a password
+            </Link>
+          </div>
+        )}
+
         <main className="py-6">{children}</main>
       </div>
     </div>

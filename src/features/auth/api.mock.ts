@@ -65,6 +65,9 @@ export const mockAuthApi: AuthApi = {
       profilePicture: null,
       role: 'user',
       status: 'active',
+      // Every mock account is created with one; the mock has no provider to
+      // sign in with, so a passwordless account cannot arise here.
+      hasPassword: true,
     }
     writeAccounts([...accounts, account])
     localStorage.setItem(SESSION_KEY, account.email)
@@ -104,5 +107,16 @@ export const mockAuthApi: AuthApi = {
   async providers() {
     await delay(50)
     return { google: false }
+  },
+
+  async setPassword({ password }) {
+    await delay()
+    const email = localStorage.getItem(SESSION_KEY)
+    const accounts = readAccounts()
+    const account = accounts.find((a) => a.email === email)
+    if (!account) throw new HttpError(401, 'Invalid session')
+    account.password = password
+    writeAccounts(accounts)
+    return false
   },
 }
