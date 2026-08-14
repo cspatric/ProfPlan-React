@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/Button'
 import { CheckboxGroup } from '@/components/ui/CheckboxGroup'
 import { DatePicker } from '@/components/ui/DatePicker'
 import { Input, NumberInput } from '@/components/ui/Input'
-import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { DocumentPicker } from '@/features/documents/components/DocumentPicker'
@@ -123,8 +122,9 @@ export function NewPlanPage() {
         assignment_count: count(values.assignmentCount),
         item_kinds: itemKinds,
       })
-      // Straight to the plan: the roadmap is already there and the individual
-      // items keep filling in on the detail page as the workers finish them.
+      // Straight to the plan. The roadmap is not there yet: the request no
+      // longer waits for the planner, and the plan page shows the drafting and
+      // then the activities as the workers finish them.
       navigate(`/subjects/${plan.subjectId}/plans/${plan.id}`)
     },
   })
@@ -385,30 +385,6 @@ export function NewPlanPage() {
         </aside>
       </div>
 
-      {/*
-        Not dismissable: the planner call is synchronous on the backend, so
-        closing this would leave a plan being created with nothing on screen
-        to say so.
-      */}
-      <Modal open={form.submitting} title="Building your plan">
-        <div className="flex items-start gap-3">
-          <span
-            aria-hidden
-            className="border-brand-200 border-t-brand-600 mt-0.5 size-5 shrink-0 animate-spin rounded-full border-2"
-          />
-          <div className="flex flex-col gap-1 text-sm text-neutral-600">
-            <p>The AI is drafting the modules and their activities.</p>
-            <p className="text-xs text-neutral-500">
-              This usually takes a few seconds, and can reach a minute. You will land on
-              the plan as soon as the outline is ready; the individual activities keep
-              filling in there.
-            </p>
-          </div>
-        </div>
-        <p role="status" aria-live="polite" className="sr-only">
-          Creating the plan, please wait.
-        </p>
-      </Modal>
     </div>
   )
 }

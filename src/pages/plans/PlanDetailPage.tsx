@@ -18,7 +18,12 @@ export function PlanDetailPage() {
   const { subject } = useSubject(subjectId)
   const { remove: removePlan } = useSubjectPlans(subjectId)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
-  const { modules, loading: loadingModules } = useModulesByPlan(planId ?? '')
+  const {
+    modules,
+    loading: loadingModules,
+    drafting,
+    gaveUp: noRoadmap,
+  } = useModulesByPlan(planId ?? '')
   const { items, loading: loadingItems, gaveUp } = useAcademicItemsByPlan(modules)
 
   const loading = loadingModules || loadingItems
@@ -52,10 +57,30 @@ export function PlanDetailPage() {
                 <Skeleton key={i} className="rounded-card h-14" />
               ))}
             </div>
-          ) : modules.length === 0 ? (
-            <p className="text-sm text-neutral-500">
-              The AI is still generating this plan's modules. Try again shortly.
+          ) : noRoadmap ? (
+            <p className="rounded-control bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              No roadmap arrived for this plan. The drafting failed or never ran; the
+              plan itself is fine, and creating it again is what produces one.
             </p>
+          ) : drafting ? (
+            /*
+              The plan exists and its roadmap does not yet: the planner runs in
+              a worker and takes up to a minute. The page waits here rather
+              than telling anyone to come back, and fills itself in.
+            */
+            <div className="flex flex-col items-center gap-3 py-10 text-center">
+              <span
+                aria-hidden
+                className="border-brand-200 border-t-brand-500 size-7 animate-spin rounded-full border-2"
+              />
+              <p role="status" className="text-sm font-medium text-neutral-700">
+                Drafting this plan.
+              </p>
+              <p className="max-w-sm text-xs text-neutral-500">
+                The AI is deciding the modules and what belongs in each. They appear
+                here as soon as it is done, without this page being reloaded.
+              </p>
+            </div>
           ) : items.length === 0 && gaveUp ? (
             <p className="text-sm text-neutral-500">
               This plan's modules have no activities. The generation stopped before
