@@ -1,4 +1,6 @@
 import { useId, useState } from 'react'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ChevronDownIcon } from '@/components/ui/Icon'
 import { DocumentUploadForm } from './DocumentUploadForm'
@@ -11,6 +13,7 @@ type DocumentsPanelProps = {
   loading: boolean
   uploading: boolean
   onUpload: (payload: { title: string; file: File }) => Promise<unknown>
+  onRemove: (id: string) => Promise<void>
 }
 
 /**
@@ -27,7 +30,9 @@ export function DocumentsPanel({
   loading,
   uploading,
   onUpload,
+  onRemove,
 }: DocumentsPanelProps) {
+  const [pendingDelete, setPendingDelete] = useState<Document | null>(null)
   const [open, setOpen] = useState(false)
   const formId = useId()
 
@@ -94,11 +99,32 @@ export function DocumentsPanel({
                   {doc.title}
                 </span>
                 <StatusBadge document={doc} samples={samples.get(doc.id)} />
+                <DeleteButton
+                  label={`Remove ${doc.title}`}
+                  onClick={() => setPendingDelete(doc)}
+                />
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={`Remove ${pendingDelete?.title ?? 'this file'}?`}
+        confirmLabel="Remove file"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={async () => {
+          if (!pendingDelete) return
+          await onRemove(pendingDelete.id)
+          setPendingDelete(null)
+        }}
+      >
+        <p>
+          The AI stops reading it. Plans already generated keep what they were written
+          from; only future generations change.
+        </p>
+      </ConfirmDialog>
     </div>
   )
 }

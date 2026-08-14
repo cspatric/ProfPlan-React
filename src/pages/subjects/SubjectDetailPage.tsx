@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { iconUrl } from '@/features/catalogs/types'
@@ -18,9 +21,20 @@ export function SubjectDetailPage() {
 
   const icon = icons.find((entry) => entry.id === subject?.iconId)
   const color = colors.find((entry) => entry.id === subject?.colorId)
-  const { forSubject: subjectPlans, loading: loadingPlans } = useSubjectPlans(subjectId)
-  const { documents, loading: loadingDocs, upload, uploading } =
-    useSubjectDocuments(subjectId)
+  const {
+    forSubject: subjectPlans,
+    loading: loadingPlans,
+    remove: removePlan,
+  } = useSubjectPlans(subjectId)
+  const {
+    documents,
+    loading: loadingDocs,
+    upload,
+    uploading,
+    remove: removeDocument,
+  } = useSubjectDocuments(subjectId)
+
+  const [planToDelete, setPlanToDelete] = useState<string | null>(null)
 
   if (subjectError) {
     return (
@@ -99,13 +113,20 @@ export function SubjectDetailPage() {
               </p>
             ) : (
               subjectPlans.map((plan, i) => (
-                <Link
-                  key={plan.id}
-                  to={`/subjects/${subjectId}/plans/${plan.id}`}
-                  className="transition hover:-translate-y-0.5"
-                >
-                  <PlanCard plan={plan} index={i} />
-                </Link>
+                <div key={plan.id} className="group relative">
+                  <Link
+                    to={`/subjects/${subjectId}/plans/${plan.id}`}
+                    className="block transition hover:-translate-y-0.5"
+                  >
+                    <PlanCard plan={plan} index={i} />
+                  </Link>
+
+                  <DeleteButton
+                    label="Delete this plan"
+                    onClick={() => setPlanToDelete(plan.id)}
+                    className="absolute top-2 right-2 text-white/70 opacity-0 transition group-hover:opacity-100 hover:bg-white/20 hover:text-white focus-visible:opacity-100"
+                  />
+                </div>
               ))
             )}
           </div>
@@ -122,10 +143,28 @@ export function SubjectDetailPage() {
               loading={loadingDocs}
               uploading={uploading}
               onUpload={upload}
+              onRemove={removeDocument}
             />
           </div>
         </aside>
       </div>
+
+      <ConfirmDialog
+        open={planToDelete !== null}
+        title="Delete this study plan?"
+        confirmLabel="Delete plan"
+        onCancel={() => setPlanToDelete(null)}
+        onConfirm={async () => {
+          if (!planToDelete) return
+          await removePlan(planToDelete)
+          setPlanToDelete(null)
+        }}
+      >
+        <p>
+          Its modules and every activity the AI wrote for them go with it. The subject
+          and its uploaded material stay.
+        </p>
+      </ConfirmDialog>
     </div>
   )
 }

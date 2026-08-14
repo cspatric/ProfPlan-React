@@ -6,6 +6,7 @@ import type { Subject, SubjectsApi } from './types'
  *   GET  /subjects?limit=&offset=  -> SubjectResponse[]
  *   GET  /subjects/{id}            -> SubjectResponse
  *   POST /subjects                 -> SubjectResponse (201)
+ *   DELETE /subjects/{id}          -> 204
  * The session (HttpOnly cookie) is sent automatically by http().
  *
  * icon_id/color_id point at the seeded catalogues, which the backend does
@@ -48,5 +49,9 @@ export const httpSubjectsApi: SubjectsApi = {
     return toSubject(
       await http<SubjectResponse>('/subjects', { method: 'POST', body: payload }),
     )
+  },
+
+  async removeSubject(id) {
+    await http<void>(`/subjects/${id}`, { method: 'DELETE' })
   },
 }

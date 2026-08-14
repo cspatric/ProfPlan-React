@@ -1,4 +1,6 @@
 import { useId, useState } from 'react'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ChevronDownIcon } from '@/components/ui/Icon'
 import { DocumentUploadForm } from './DocumentUploadForm'
@@ -14,6 +16,7 @@ type DocumentPickerProps = {
   selected: string[]
   onChange: (ids: string[]) => void
   onUpload: (payload: { title: string; file: File }) => Promise<Document>
+  onRemove: (id: string) => Promise<void>
 }
 
 /**
@@ -35,8 +38,10 @@ export function DocumentPicker({
   selected,
   onChange,
   onUpload,
+  onRemove,
 }: DocumentPickerProps) {
   const [uploadOpen, setUploadOpen] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState<Document | null>(null)
   const formId = useId()
 
   // Readings collected over time; the estimate is measured from them.
@@ -117,6 +122,10 @@ export function DocumentPicker({
                       {doc.title}
                     </span>
                     <StatusBadge document={doc} samples={samples.get(doc.id)} />
+                    <DeleteButton
+                      label={`Remove ${doc.title}`}
+                      onClick={() => setPendingDelete(doc)}
+                    />
                   </label>
                 </li>
               )
@@ -157,6 +166,24 @@ export function DocumentPicker({
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={`Remove ${pendingDelete?.title ?? 'this file'}?`}
+        confirmLabel="Remove file"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={async () => {
+          if (!pendingDelete) return
+          await onRemove(pendingDelete.id)
+          // It cannot stay picked for a plan that can no longer read it.
+          onChange(selected.filter((id) => id !== pendingDelete.id))
+          setPendingDelete(null)
+        }}
+      >
+        <p>
+          The AI stops reading it, here and everywhere else in this subject.
+        </p>
+      </ConfirmDialog>
     </div>
   )
 }

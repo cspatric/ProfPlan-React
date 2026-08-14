@@ -53,4 +53,9 @@ export const mockDocumentsApi: DocumentsApi = {
     simulateIngestion(document.id)
     return document
   },
+
+  async remove(id) {
+    await delay(200)
+    writeDocuments(readDocuments().filter((doc) => doc.id !== id))
+  },
 }

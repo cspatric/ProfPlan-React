@@ -1,8 +1,12 @@
-import { Link, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { PlanTimeline } from '@/features/academic-items/components/PlanTimeline'
 import { useAcademicItemsByPlan } from '@/features/academic-items/useAcademicItemsByPlan'
 import { useModulesByPlan } from '@/features/modules/useModulesByPlan'
+import { useSubjectPlans } from '@/features/plans/useSubjectPlans'
 import { useSubject } from '@/features/subjects/useSubject'
 import { formatDay } from '@/lib/date'
 
@@ -10,7 +14,10 @@ export function PlanDetailPage() {
   const { id, planId } = useParams<{ id: string; planId: string }>()
   const subjectId = id ?? ''
 
+  const navigate = useNavigate()
   const { subject } = useSubject(subjectId)
+  const { remove: removePlan } = useSubjectPlans(subjectId)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const { modules, loading: loadingModules } = useModulesByPlan(planId ?? '')
   const { items, loading: loadingItems, gaveUp } = useAcademicItemsByPlan(modules)
 
@@ -26,9 +33,15 @@ export function PlanDetailPage() {
         >
           ← {subject?.name ?? 'Subject'}
         </Link>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">
-          {subject?.name}
-        </h1>
+        <div className="mt-1 flex items-center gap-3">
+          <h1 className="flex-1 text-2xl font-bold tracking-tight text-neutral-900">
+            {subject?.name}
+          </h1>
+          <DeleteButton
+            label="Delete this plan"
+            onClick={() => setConfirmingDelete(true)}
+          />
+        </div>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
@@ -124,6 +137,24 @@ export function PlanDetailPage() {
           )}
         </aside>
       </div>
+
+      <ConfirmDialog
+        open={confirmingDelete}
+        title="Delete this study plan?"
+        confirmLabel="Delete plan"
+        onCancel={() => setConfirmingDelete(false)}
+        onConfirm={async () => {
+          await removePlan(planId ?? '')
+          // Back to the subject: staying here would keep showing a plan that
+          // no longer exists until something happened to reload it.
+          navigate(`/subjects/${subjectId}`, { replace: true })
+        }}
+      >
+        <p>
+          Its modules and every activity the AI wrote for them go with it. The subject
+          and its uploaded material stay.
+        </p>
+      </ConfirmDialog>
     </div>
   )
 }

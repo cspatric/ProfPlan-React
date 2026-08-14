@@ -70,4 +70,10 @@ export const mockSubjectsApi: SubjectsApi = {
     writeSubjects([...readSubjects(), subject])
     return subject
   },
+
+  async removeSubject(id) {
+    await delay()
+    const index = SEED.findIndex((s) => s.id === id)
+    if (index >= 0) SEED.splice(index, 1)
+  },
 }

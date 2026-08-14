@@ -89,4 +89,9 @@ export const mockPlansApi: PlansApi = {
     writePlans([...readPlans(), plan])
     return plan
   },
+
+  async remove(id) {
+    await delay()
+    writePlans(readPlans().filter((plan) => plan.id !== id))
+  },
 }

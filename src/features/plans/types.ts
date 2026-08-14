@@ -88,4 +88,6 @@ export type PlansApi = {
   list: () => Promise<Plan[]>
 
   create: (payload: PlanCreatePayload) => Promise<Plan>
+  /** Soft-deletes the plan and its modules and activities. */
+  remove: (id: string) => Promise<void>
 }

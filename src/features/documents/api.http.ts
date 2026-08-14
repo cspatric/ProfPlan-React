@@ -5,6 +5,7 @@ import type { Document, DocumentsApi, IngestionStatus } from './types'
  * Real adapter. Endpoints (prefixed by VITE_API_URL, e.g. /api/v1):
  *   POST /documents                    -> DocumentResponse (202, multipart: subject_id, title, file)
  *   GET  /documents?subject_id={id}    -> DocumentResponse[]
+ *   DELETE /documents/{id}             -> 204
  * The session (HttpOnly cookie) is sent automatically.
  */
 
@@ -43,5 +44,9 @@ export const httpDocumentsApi: DocumentsApi = {
     form.set('file', file)
 
     return toDocument(await httpUpload<DocumentResponse>('/documents', form))
+  },
+
+  async remove(id) {
+    await http<void>(`/documents/${id}`, { method: 'DELETE' })
   },
 }

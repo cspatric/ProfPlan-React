@@ -72,5 +72,10 @@ export function useSubjectDocuments(subjectId: string) {
     }
   }
 
-  return { documents, loading, error, uploading, upload }
+  const remove = useCallback(async (id: string) => {
+    await documentsApi.remove(id)
+    setDocuments((current) => current.filter((document) => document.id !== id))
+  }, [])
+
+  return { documents, loading, error, uploading, upload, remove }
 }

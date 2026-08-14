@@ -5,6 +5,7 @@ import type { Plan, PlanCreatePayload, PlanLevel, PlansApi } from './types'
  * Real adapter. Endpoints (prefixed by VITE_API_URL, e.g. /api/v1):
  *   GET  /plans?limit=&offset=  -> PlanResponse[]
  *   POST /plans                 -> PlanResponse (201, already triggers the AI planner)
+ *   DELETE /plans/{id}          -> 204
  */
 
 type PlanResponse = {
@@ -45,5 +46,9 @@ export const httpPlansApi: PlansApi = {
 
   async create(payload: PlanCreatePayload) {
     return toPlan(await http<PlanResponse>('/plans', { method: 'POST', body: payload }))
+  },
+
+  async remove(id: string) {
+    await http<void>(`/plans/${id}`, { method: 'DELETE' })
   },
 }

@@ -22,4 +22,9 @@ export type SubjectsApi = {
   listSubjects: () => Promise<Subject[]>
   getSubject: (id: string) => Promise<Subject>
   createSubject: (payload: SubjectCreatePayload) => Promise<Subject>
+  /**
+   * Soft-deletes the subject and, with it, its plans, modules, activities and
+   * uploaded material (backend: cascade_soft_delete).
+   */
+  removeSubject: (id: string) => Promise<void>
 }

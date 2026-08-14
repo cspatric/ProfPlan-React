@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { errorMessage } from '@/lib/error-message'
 import { plansApi } from './api'
 import type { Plan } from './types'
@@ -35,5 +35,10 @@ export function useSubjectPlans(subjectId: string) {
 
   const forSubject = all.filter((p) => p.subjectId === subjectId)
 
-  return { forSubject, loading, error }
+  const remove = useCallback(async (id: string) => {
+    await plansApi.remove(id)
+    setAll((current) => current.filter((plan) => plan.id !== id))
+  }, [])
+
+  return { forSubject, loading, error, remove }
 }

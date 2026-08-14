@@ -34,4 +34,6 @@ export const MAX_SIZE_MB = 100
 export type DocumentsApi = {
   listBySubject: (subjectId: string) => Promise<Document[]>
   upload: (payload: DocumentUploadPayload) => Promise<Document>
+  /** Soft-deletes the document; its chunks stop feeding any plan. */
+  remove: (id: string) => Promise<void>
 }

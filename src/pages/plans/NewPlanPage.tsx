@@ -89,6 +89,7 @@ export function NewPlanPage() {
     loading: loadingDocuments,
     uploading,
     upload,
+    remove: removeDocument,
   } = useSubjectDocuments(subjectId)
 
   // Kept outside the form state, which holds text fields only.
@@ -326,6 +327,7 @@ export function NewPlanPage() {
               selected={documentIds}
               onChange={setDocumentIds}
               onUpload={upload}
+              onRemove={removeDocument}
             />
           </fieldset>
 
