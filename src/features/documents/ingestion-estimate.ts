@@ -18,9 +18,10 @@ export type Sample = { done: number; at: number }
  * no longer applies. On a real pair of uploads the lifetime average said "34
  * minutes left" for work that had about two minutes to go.
  *
- * Returns null while there is nothing to measure: before the text is chunked,
- * or before two readings exist. A number from a single point is a guess with a
- * number attached, and "starting" is more honest.
+ * Returns null while there is nothing to measure at all: before the text is
+ * chunked, or before the first chunk lands. With one reading it falls back to
+ * the rate since the run started, which is the best available until a second
+ * one arrives.
  */
 export function remainingSeconds(document: Document, samples: Sample[]): number | null {
   const total = document.chunksTotal

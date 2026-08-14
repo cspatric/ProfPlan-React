@@ -18,6 +18,13 @@ export default defineConfig(({ mode }) => {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
+    test: {
+      // jsdom for the hook and component tests; the pure ones do not need it,
+      // and paying for a DOM per file would make the suite slow enough that
+      // nobody runs it.
+      environment: 'jsdom',
+      include: ['src/**/*.test.{ts,tsx}'],
+    },
     server: {
       // Proxy, dev-only: keeps the auth HttpOnly cookie first-party.
       // Without it, frontend (localhost) and API (api.localhost) would be
