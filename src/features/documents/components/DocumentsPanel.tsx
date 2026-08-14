@@ -3,8 +3,8 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ChevronDownIcon } from '@/components/ui/Icon'
+import { DocumentRow } from './DocumentRow'
 import { DocumentUploadForm } from './DocumentUploadForm'
-import { StatusBadge } from './StatusBadge'
 import { useIngestionSamples } from '../useIngestionSamples'
 import type { Document } from '../types'
 
@@ -93,15 +93,17 @@ export function DocumentsPanel({
             {documents.map((doc) => (
               <li
                 key={doc.id}
-                className="rounded-control bg-surface-muted flex items-center justify-between gap-3 px-3.5 py-2.5"
+                className="rounded-control bg-surface-muted px-3.5 py-2.5"
               >
-                <span className="truncate text-sm text-neutral-800" title={doc.title}>
-                  {doc.title}
-                </span>
-                <StatusBadge document={doc} samples={samples.get(doc.id)} />
-                <DeleteButton
-                  label={`Remove ${doc.title}`}
-                  onClick={() => setPendingDelete(doc)}
+                <DocumentRow
+                  document={doc}
+                  samples={samples.get(doc.id)}
+                  actions={
+                    <DeleteButton
+                      label={`Remove ${doc.title}`}
+                      onClick={() => setPendingDelete(doc)}
+                    />
+                  }
                 />
               </li>
             ))}

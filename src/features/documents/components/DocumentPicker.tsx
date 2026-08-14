@@ -3,8 +3,8 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ChevronDownIcon } from '@/components/ui/Icon'
+import { DocumentRow } from './DocumentRow'
 import { DocumentUploadForm } from './DocumentUploadForm'
-import { StatusBadge } from './StatusBadge'
 import { useIngestionSamples } from '../useIngestionSamples'
 import type { Document } from '../types'
 
@@ -118,14 +118,18 @@ export function DocumentPicker({
                       onChange={() => toggle(doc.id)}
                       className="accent-brand-500 size-4 shrink-0"
                     />
-                    <span className="min-w-0 flex-1 truncate text-sm text-neutral-800">
-                      {doc.title}
+                    <span className="min-w-0 flex-1">
+                      <DocumentRow
+                        document={doc}
+                        samples={samples.get(doc.id)}
+                        actions={
+                          <DeleteButton
+                            label={`Remove ${doc.title}`}
+                            onClick={() => setPendingDelete(doc)}
+                          />
+                        }
+                      />
                     </span>
-                    <StatusBadge document={doc} samples={samples.get(doc.id)} />
-                    <DeleteButton
-                      label={`Remove ${doc.title}`}
-                      onClick={() => setPendingDelete(doc)}
-                    />
                   </label>
                 </li>
               )

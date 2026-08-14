@@ -6,6 +6,10 @@ export type Document = {
   subjectId: string
   title: string
   status: IngestionStatus
+  /** The file as it was uploaded. Null for anything uploaded before it was kept. */
+  filename: string | null
+  /** Why the ingestion failed, when it did. */
+  error: string | null
   /**
    * How far the indexing has got. All three are null until the text has been
    * chunked, which is the first moment the size of the job is known.

@@ -45,6 +45,8 @@ export const mockDocumentsApi: DocumentsApi = {
       subjectId,
       title: title || file.name,
       status: 'pending',
+      filename: file.name,
+      error: null,
       chunksTotal: null,
       chunksDone: null,
       startedAt: null,
