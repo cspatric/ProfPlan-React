@@ -7,10 +7,10 @@ import { Link } from 'react-router-dom'
 export function ComingSoonPage({ title }: { title: string }) {
   return (
     <section className="flex flex-col items-start gap-2">
-      <h1 className="text-lg font-bold text-indigo-500">{title}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-neutral-900">{title}</h1>
       <p className="text-sm text-neutral-500">This screen is still under construction.</p>
 
-      <Link to="/subjects" className="mt-2 text-sm font-medium text-indigo-600 hover:underline">
+      <Link to="/subjects" className="mt-2 text-sm font-medium text-brand-600 hover:underline">
         Back to Subjects
       </Link>
     </section>

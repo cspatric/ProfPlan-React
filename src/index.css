@@ -1,5 +1,56 @@
 @import "tailwindcss";
 
+/*
+  Design tokens.
+
+  The look is flat: no borders and no shadows. Surfaces are white panels on a
+  tinted canvas and are told apart by that contrast alone, and every panel
+  shares one radius, so the interface reads as one system rather than a pile
+  of components that each chose their own.
+*/
+@theme {
+  /* Brand: a deep blue. The hue stays around 255, far enough from the indigo
+     this replaced that nothing reads as violet. Every accent in the app comes
+     from this block, so a recolour is these eight lines and nothing else. */
+  --color-brand-50: oklch(96.5% 0.015 255);
+  --color-brand-100: oklch(92.5% 0.032 255);
+  --color-brand-200: oklch(86% 0.06 255);
+  --color-brand-300: oklch(75% 0.1 255);
+  --color-brand-400: oklch(62% 0.14 255);
+  --color-brand-500: oklch(48% 0.155 255);
+  --color-brand-600: oklch(41% 0.14 255);
+  --color-brand-700: oklch(34% 0.115 255);
+
+  /* Page and surface. With no shadows and no borders, panels are told apart
+     by this contrast alone, so the canvas is tinted a little more than it
+     would need to be otherwise. The tint follows the brand hue, so the greys
+     never read as a second, competing colour. */
+  --color-canvas: oklch(96% 0.008 255);
+  --color-surface: #ffffff;
+  --color-surface-muted: oklch(97% 0.006 255);
+
+  /* One radius for panels, one for the controls inside them. */
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
+
+  /* No shadows anywhere: surfaces separate by contrast. The only exception is
+     what floats over the page (menus, dialogs), which would otherwise blend
+     into whatever is behind it; those get a hairline ring, not a shadow. */
+  --shadow-card: none;
+  --shadow-raised: none;
+}
+
+/* Inputs sit on a filled well instead of a bordered box. Browsers give date
+   and number fields their own chrome, so the pickers are tinted to match
+   rather than left as the default blue-grey. */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.45;
+  cursor: pointer;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 0.8;
+}
+
 /* Indeterminate progress bar (StatusBadge, "processing" ingestion status):
    the backend doesn't expose a completion percentage, so this slides back
    and forth instead of filling to a known value. */

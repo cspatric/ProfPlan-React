@@ -13,9 +13,9 @@ export function ProfilePage() {
 
   return (
     <section>
-      <h1 className="text-lg font-bold text-indigo-500">Profile</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Profile</h1>
 
-      <dl className="mt-4 max-w-md divide-y divide-neutral-200 rounded-lg bg-white shadow-sm">
+      <dl className="mt-4 max-w-md divide-y divide-neutral-100 rounded-card bg-surface shadow-card">
         <div className="flex justify-between px-4 py-3 text-sm">
           <dt className="text-neutral-500">Name</dt>
           <dd className="font-medium text-neutral-800">{user?.name}</dd>

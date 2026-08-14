@@ -6,10 +6,12 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const styles = {
-  primary: 'bg-indigo-500 text-white hover:bg-indigo-600 focus-visible:outline-indigo-500',
-  ghost: 'bg-transparent text-slate-700 hover:bg-slate-100 focus-visible:outline-slate-400',
+  primary:
+    'bg-brand-500 text-white hover:bg-brand-600 focus-visible:outline-brand-500',
+  ghost:
+    'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 focus-visible:outline-neutral-400',
   // Used over the colored panel on the auth screens.
-  white: 'bg-white text-indigo-600 hover:bg-indigo-50 focus-visible:outline-white',
+  white: 'bg-white text-brand-600 hover:bg-brand-50 focus-visible:outline-white',
 } as const
 
 export function Button({
@@ -25,7 +27,7 @@ export function Button({
       {...props}
       disabled={disabled || loading}
       aria-busy={loading}
-      className={`inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${styles[variant]} ${className}`}
+      className={`rounded-control inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${styles[variant]} ${className}`}
     >
       {loading ? 'Please wait...' : children}
     </button>

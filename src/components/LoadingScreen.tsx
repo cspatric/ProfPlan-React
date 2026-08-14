@@ -4,7 +4,7 @@ export function LoadingScreen() {
       <div
         role="status"
         aria-label="Loading"
-        className="size-8 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600"
+        className="size-8 animate-spin rounded-full border-2 border-slate-300 border-t-brand-600"
       />
     </div>
   )
