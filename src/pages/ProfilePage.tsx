@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { DownloadIcon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -43,7 +44,7 @@ export function ProfilePage() {
     <section>
       <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Profile</h1>
 
-      <dl className="mt-4 max-w-md divide-y divide-neutral-100 rounded-card bg-surface shadow-card">
+      <dl className="mt-4 max-w-md divide-y divide-neutral-100 rounded-card bg-surface">
         <div className="flex justify-between px-4 py-3 text-sm">
           <dt className="text-neutral-500">Name</dt>
           <dd className="font-medium text-neutral-800">{user?.name}</dd>
@@ -109,9 +110,7 @@ export function ProfilePage() {
               onChange={(e) => setConfirmation(e.target.value)}
             />
             {error && (
-              <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-                {error}
-              </p>
+              <Alert>{error}</Alert>
             )}
             <div className="flex gap-3">
               <Button

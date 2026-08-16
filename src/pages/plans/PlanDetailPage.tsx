@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Alert } from '@/components/ui/Alert'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -58,10 +59,10 @@ export function PlanDetailPage() {
               ))}
             </div>
           ) : noRoadmap ? (
-            <p className="rounded-control bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <Alert tone="warning">
               No roadmap arrived for this plan. The drafting failed or never ran; the
               plan itself is fine, and creating it again is what produces one.
-            </p>
+            </Alert>
           ) : drafting ? (
             /*
               The plan exists and its roadmap does not yet: the planner runs in

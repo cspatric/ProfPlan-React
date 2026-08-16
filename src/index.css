@@ -33,11 +33,30 @@
   --radius-card: 1.25rem;
   --radius-control: 0.75rem;
 
-  /* No shadows anywhere: surfaces separate by contrast. The only exception is
-     what floats over the page (menus, dialogs), which would otherwise blend
-     into whatever is behind it; those get a hairline ring, not a shadow. */
-  --shadow-card: none;
-  --shadow-raised: none;
+}
+
+/* No shadows anywhere. The tokens used to be defined as `none`, which left
+   `shadow-card` scattered through the markup doing nothing at all: a class
+   that looks like it styles something and does not is worse than no class,
+   because the next person adds one more. What floats over the page (menus,
+   dialogs) separates itself with a hairline ring instead. */
+
+/* Tailwind v4's preflight sets `cursor: default` on buttons, on the argument
+   that a button is not a link. The argument loses: every person using this has
+   twenty years of the hand meaning "this does something", and an interface
+   where the pointer never changes reads as dead. Put back once, here, rather
+   than as a class on every button, because the one that gets forgotten is the
+   one nobody notices.
+
+   Disabled controls keep `not-allowed`, which the Button component sets and
+   this must not override, hence the :not(). */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  a[href] {
+    cursor: pointer;
+  }
 }
 
 /* Inputs sit on a filled well instead of a bordered box. Browsers give date

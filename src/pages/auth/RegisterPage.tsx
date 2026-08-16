@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { GoogleSignInButton } from '@/features/auth/GoogleSignInButton'
@@ -91,9 +92,7 @@ export function RegisterPage() {
         />
 
         {form.formError && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {form.formError}
-          </p>
+          <Alert>{form.formError}</Alert>
         )}
 
         <Button type="submit" loading={form.submitting} className="mt-2 w-full py-3">

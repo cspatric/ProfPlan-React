@@ -20,7 +20,7 @@ export function PlanCard({ plan, index }: { plan: Plan; index: number }) {
 
   return (
     <article
-      className={`rounded-card bg-linear-to-br p-5 text-white shadow-card transition hover:-translate-y-0.5 hover:bg-neutral-50 ${color}`}
+      className={`rounded-card bg-linear-to-br p-5 text-white transition hover:-translate-y-0.5 hover:bg-neutral-50 ${color}`}
     >
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-base font-semibold">

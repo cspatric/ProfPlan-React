@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Alert } from '@/components/ui/Alert'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { SectionTitle } from '@/components/ui/SectionTitle'
@@ -17,9 +18,7 @@ export function SubjectsPage() {
 
   if (error) {
     return (
-      <p role="alert" className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
-        {error}
-      </p>
+      <Alert>{error}</Alert>
     )
   }
 

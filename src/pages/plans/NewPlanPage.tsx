@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { CheckboxGroup } from '@/components/ui/CheckboxGroup'
 import { DatePicker } from '@/components/ui/DatePicker'
@@ -332,9 +333,7 @@ export function NewPlanPage() {
           </fieldset>
 
           {form.formError && (
-            <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-              {form.formError}
-            </p>
+            <Alert>{form.formError}</Alert>
           )}
 
           {/*

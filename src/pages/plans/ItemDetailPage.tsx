@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import { Alert } from '@/components/ui/Alert'
 import { ClipboardCheckIcon, DownloadIcon, FileTextIcon } from '@/components/ui/Icon'
 import { Markdown } from '@/components/ui/Markdown'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -49,9 +50,7 @@ export function ItemDetailPage() {
   if (error) {
     return (
       <div>
-        <p role="alert" className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
-        </p>
+        <Alert>{error}</Alert>
         <Link
           to={`/subjects/${subjectId}/plans/${planId}`}
           className="text-brand-600 mt-4 inline-block text-sm hover:underline"
@@ -136,11 +135,11 @@ export function ItemDetailPage() {
               </p>
             </div>
           ) : item?.generationStatus === 'failed' ? (
-            <p className="rounded-control bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <Alert tone="warning">
               The AI could not write this activity. The rest of the plan is unaffected,
               and its place in the plan is still on the right; only the material is
               missing. Creating the plan again is what produces it.
-            </p>
+            </Alert>
           ) : (
             // Neither queued nor failed: an item that was never given material,
             // which is what an entry added by hand looks like.

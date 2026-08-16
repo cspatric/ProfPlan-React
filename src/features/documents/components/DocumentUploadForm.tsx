@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react'
+import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { LIMITS, all, maxLength, required } from '@/lib/validation'
@@ -151,9 +152,7 @@ export function DocumentUploadForm({
       )}
 
       {error && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error}
-        </p>
+        <Alert>{error}</Alert>
       )}
 
       <Button

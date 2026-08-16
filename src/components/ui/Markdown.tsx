@@ -1,107 +1,32 @@
-import ReactMarkdown from 'react-markdown'
-import rehypeKatex from 'rehype-katex'
-import remarkGfm from 'remark-gfm'
-import remarkMath from 'remark-math'
-import 'katex/dist/katex.min.css'
+import { Suspense, lazy } from 'react'
+import { Skeleton } from '@/components/ui/Skeleton'
 
 /**
- * The AI writes Markdown, so the app has to read Markdown.
+ * The markdown renderer, split out of the main bundle.
  *
- * It came back with headings, GFM tables and LaTeX (`$x_{i,j}$`), and the page
- * used to print all of it as preformatted text: the tables arrived as rows of
- * pipes and the formulas as dollar signs. That is not a styling problem, it is
- * the material being unreadable.
+ * react-markdown, remark, rehype and KaTeX together are most of a megabyte,
+ * and exactly one page renders markdown: the activity. Loading them eagerly
+ * made the sign-in screen download a maths typesetter, which is a page a
+ * person on a school's connection waits on before they can type a password.
  *
- * The element styles are written out here rather than pulled from a typography
- * plugin: there are a dozen of them, they have to match the rest of the app's
- * tokens, and a plugin would be a second source of truth for the same look.
+ * The fallback is the same skeleton the page shows while the material is
+ * loading, so the split is invisible: the block does not appear, change shape
+ * and reflow, it simply fills in.
  */
+const MarkdownRenderer = lazy(() => import('./MarkdownRenderer'))
+
 export function Markdown({ children }: { children: string }) {
   return (
-    <div className="text-sm leading-relaxed text-neutral-700">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex]}
-        components={{
-          h1: ({ children }) => (
-            <h1 className="mt-6 mb-3 text-xl font-bold text-neutral-900 first:mt-0">
-              {children}
-            </h1>
-          ),
-          h2: ({ children }) => (
-            <h2 className="mt-6 mb-2 text-base font-bold text-neutral-900 first:mt-0">
-              {children}
-            </h2>
-          ),
-          h3: ({ children }) => (
-            <h3 className="mt-5 mb-2 text-sm font-bold text-neutral-800 first:mt-0">
-              {children}
-            </h3>
-          ),
-          p: ({ children }) => <p className="my-3 first:mt-0 last:mb-0">{children}</p>,
-          ul: ({ children }) => (
-            <ul className="my-3 flex list-disc flex-col gap-1.5 pl-5">{children}</ul>
-          ),
-          ol: ({ children }) => (
-            <ol className="my-3 flex list-decimal flex-col gap-1.5 pl-5">{children}</ol>
-          ),
-          li: ({ children }) => <li className="pl-1">{children}</li>,
-          strong: ({ children }) => (
-            <strong className="font-semibold text-neutral-900">{children}</strong>
-          ),
-          a: ({ children, href }) => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="text-brand-600 underline underline-offset-2"
-            >
-              {children}
-            </a>
-          ),
-          blockquote: ({ children }) => (
-            <blockquote className="border-brand-200 my-4 border-l-2 pl-4 text-neutral-600">
-              {children}
-            </blockquote>
-          ),
-          hr: () => <hr className="my-6 border-neutral-200" />,
-          code: ({ className, children }) => {
-            // A fenced block arrives with a language class; inline code does
-            // not, and the two want opposite treatments.
-            const block = Boolean(className)
-            return block ? (
-              <code className="block font-mono text-xs">{children}</code>
-            ) : (
-              <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[0.85em] text-neutral-800">
-                {children}
-              </code>
-            )
-          },
-          pre: ({ children }) => (
-            <pre className="rounded-control my-4 overflow-x-auto bg-neutral-900 p-4 text-neutral-100">
-              {children}
-            </pre>
-          ),
-          // A generated table can be wider than the column. It scrolls inside
-          // its own box so the page itself never scrolls sideways.
-          table: ({ children }) => (
-            <div className="rounded-control my-4 overflow-x-auto ring-1 ring-neutral-200">
-              <table className="w-full border-collapse text-left text-xs">{children}</table>
-            </div>
-          ),
-          thead: ({ children }) => <thead className="bg-surface-muted">{children}</thead>,
-          th: ({ children }) => (
-            <th className="border-b border-neutral-200 px-3 py-2 font-semibold text-neutral-800">
-              {children}
-            </th>
-          ),
-          td: ({ children }) => (
-            <td className="border-b border-neutral-100 px-3 py-2 align-top">{children}</td>
-          ),
-        }}
-      >
-        {children}
-      </ReactMarkdown>
-    </div>
+    <Suspense
+      fallback={
+        <div className="flex flex-col gap-3">
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} className="h-4" />
+          ))}
+        </div>
+      }
+    >
+      <MarkdownRenderer>{children}</MarkdownRenderer>
+    </Suspense>
   )
 }

@@ -24,6 +24,8 @@ export default defineConfig(({ mode }) => {
       // nobody runs it.
       environment: 'jsdom',
       include: ['src/**/*.test.{ts,tsx}'],
+      // The DOM matchers and unmounting between cases: see src/test-setup.ts.
+      setupFiles: ['./src/test-setup.ts'],
     },
     server: {
       // Proxy, dev-only: keeps the auth HttpOnly cookie first-party.

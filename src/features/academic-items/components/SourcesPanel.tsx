@@ -52,7 +52,7 @@ function Source({ source }: { source: ItemSource }) {
   return (
     <li className="border-b border-neutral-100 pb-3 last:border-0 last:pb-0">
       <div className="flex items-start gap-2.5">
-        <span className="bg-brand-50 text-brand-600 mt-0.5 grid size-6 shrink-0 place-items-center rounded-md text-[11px] font-bold">
+        <span className="bg-brand-50 text-brand-600 mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg text-[11px] font-bold">
           {source.rank}
         </span>
 

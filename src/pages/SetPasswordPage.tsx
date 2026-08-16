@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/features/auth/useAuth'
@@ -94,9 +95,7 @@ export function SetPasswordPage() {
         />
 
         {form.formError && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {form.formError}
-          </p>
+          <Alert>{form.formError}</Alert>
         )}
 
         <div className="mt-2 flex gap-3">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
@@ -95,9 +96,7 @@ export function NewSubjectPage() {
           </fieldset>
 
           {form.formError && (
-            <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-              {form.formError}
-            </p>
+            <Alert>{form.formError}</Alert>
           )}
 
           <Button type="submit" loading={form.submitting} className="self-end px-6">
@@ -105,8 +104,10 @@ export function NewSubjectPage() {
           </Button>
         </form>
 
-        {/* Preview: how the subject will appear in "My Subjects" */}
-        <aside>
+        {/* Preview: how the subject will appear in "My Subjects". `self-start`
+            because the card inside is h-full, so without it the preview grows
+            to the height of the form beside it and reads as an empty panel. */}
+        <aside className="self-start">
           <p className="mb-2 text-xs font-medium text-neutral-500">Preview</p>
           <SubjectCard
             icons={icons}

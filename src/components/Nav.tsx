@@ -34,7 +34,7 @@ export function Nav({ children }: { children: ReactNode }) {
   return (
     <div className="bg-canvas min-h-screen">
       <div className="mx-auto max-w-6xl px-6">
-        <header className="rounded-card bg-surface shadow-card mt-4 flex items-center gap-6 px-4 py-3">
+        <header className="rounded-card bg-surface mt-4 flex items-center gap-6 px-4 py-3">
           <Link to="/subjects" className="flex shrink-0 items-center gap-2.5">
             <span className="grid size-9 place-items-center rounded-xl bg-linear-to-br from-brand-500 to-brand-400 text-sm font-black text-white">
               P

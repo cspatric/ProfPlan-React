@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { Alert } from '@/components/ui/Alert'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -137,13 +138,13 @@ export function DocumentPicker({
           </ul>
 
           {pendingSelected.length > 0 && (
-            <p className="rounded-control bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+            <Alert tone="warning" className="!text-xs">
               {pendingSelected.length === 1
                 ? 'One picked file is still being indexed'
                 : `${pendingSelected.length} picked files are still being indexed`}
               . They stay linked to the plan, but this generation cannot read them yet.
               The status above updates on its own.
-            </p>
+            </Alert>
           )}
         </>
       )}
