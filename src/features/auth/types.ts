@@ -59,6 +59,12 @@ export type AuthApi = {
    */
   providers: () => Promise<Providers>
   /**
+   * Deletes the account and everything it owns. Irreversible, which is why it
+   * takes a confirmation: the password, or the account's own address when it
+   * has no password because it signs in with Google.
+   */
+  deleteAccount: (confirmation: { password?: string; confirmEmail?: string }) => Promise<void>
+  /**
    * Sets the first password, or changes an existing one. Resolves to whether
    * the sessions were ended, which happens on a change and not on a first
    * password: the caller has to send the person back to the sign-in page.

@@ -18,6 +18,7 @@ import type {
  *   POST /auth/password-reset/confirm  { token, password } -> { detail }
  *   POST /auth/email-verification/confirm { token }    -> { detail }
  *   GET  /auth/providers                              -> { google }
+ *   POST /users/me/delete  { password? | confirm_email? } -> { detail, ... }
  *   POST /auth/password  { password, current_password? } -> { detail, sessions_ended }
  *
  * The session is kept via an HttpOnly cookie; http() always sends credentials.
@@ -80,6 +81,13 @@ export const httpAuthApi: AuthApi = {
 
   async providers() {
     return http<Providers>('/auth/providers')
+  },
+
+  async deleteAccount({ password, confirmEmail }) {
+    await http('/users/me/delete', {
+      method: 'POST',
+      body: { password: password ?? null, confirm_email: confirmEmail ?? null },
+    })
   },
 
   async setPassword({ password, currentPassword }: SetPasswordPayload) {

@@ -51,6 +51,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return sessionEnded
   }, [])
 
+  const deleteAccount = useCallback(
+    async (confirmation: { password?: string; confirmEmail?: string }) => {
+      await authApi.deleteAccount(confirmation)
+      // There is no account to be signed in to any more.
+      setUser(null)
+    },
+    [],
+  )
+
   const logout = useCallback(async () => {
     // Clears the session on the server (the HttpOnly cookie can't be
     // cleared by JS). Even if the call fails, logs out locally.
@@ -70,8 +79,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       setPassword,
+      deleteAccount,
     }),
-    [user, loading, login, register, logout, setPassword],
+    [user, loading, login, register, logout, setPassword, deleteAccount],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

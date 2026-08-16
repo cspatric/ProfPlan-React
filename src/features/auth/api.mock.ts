@@ -109,6 +109,13 @@ export const mockAuthApi: AuthApi = {
     return { google: false }
   },
 
+  async deleteAccount() {
+    await delay()
+    const email = localStorage.getItem(SESSION_KEY)
+    writeAccounts(readAccounts().filter((a) => a.email !== email))
+    localStorage.removeItem(SESSION_KEY)
+  },
+
   async setPassword({ password }) {
     await delay()
     const email = localStorage.getItem(SESSION_KEY)

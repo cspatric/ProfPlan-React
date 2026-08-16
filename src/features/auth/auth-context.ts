@@ -15,6 +15,11 @@ export type AuthContextValue = {
    * to the sign-in page in that case.
    */
   setPassword: (payload: SetPasswordPayload) => Promise<boolean>
+  /** Deletes the account. The session is over when this resolves. */
+  deleteAccount: (confirmation: {
+    password?: string
+    confirmEmail?: string
+  }) => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)
