@@ -164,7 +164,7 @@ Light and dark, remembered per person, applied before the first paint in
 `main.tsx` so a dark-mode visitor never sees a white frame.
 
 The dark theme is a **redefinition of the token ramp** in `index.css`, not
-`dark:` variants on the markup. There are 230 `neutral-*` utilities across 63
+`dark:` variants on the markup. There are 260 `neutral-*` utilities across 49
 files; a theme built the other way is a theme with light patches in it forever,
 because every new component starts light and someone has to remember. Two
 consequences look like mistakes and are documented at the definition: the neutral
