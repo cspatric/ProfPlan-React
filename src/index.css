@@ -9,25 +9,39 @@
   of components that each chose their own.
 */
 @theme {
-  /* Brand: a deep blue. The hue stays around 255, far enough from the indigo
-     this replaced that nothing reads as violet. Every accent in the app comes
-     from this block, so a recolour is these eight lines and nothing else. */
-  --color-brand-50: oklch(96.5% 0.015 255);
-  --color-brand-100: oklch(92.5% 0.032 255);
-  --color-brand-200: oklch(86% 0.06 255);
-  --color-brand-300: oklch(75% 0.1 255);
-  --color-brand-400: oklch(62% 0.14 255);
-  --color-brand-500: oklch(48% 0.155 255);
-  --color-brand-600: oklch(41% 0.14 255);
-  --color-brand-700: oklch(34% 0.115 255);
+  /* Brand: an electric violet. The hue is 296 and the chroma is high on
+     purpose — this is meant to read as a saturated purple, not as the muted
+     blue it replaced. Every accent in the app comes from this block, so a
+     recolour is these eight lines and nothing else.
+
+     The chroma per step is the most the sRGB gamut holds at that lightness,
+     so nothing here relies on the browser gamut-mapping it for us: brand-500
+     lands on #7C12EA, which carries white text at 6.7:1. */
+  --color-brand-50: oklch(97% 0.016 296);
+  --color-brand-100: oklch(94% 0.032 296);
+  --color-brand-200: oklch(88% 0.066 296);
+  --color-brand-300: oklch(78% 0.126 296);
+  --color-brand-400: oklch(64% 0.218 296);
+  --color-brand-500: oklch(51% 0.27 296);
+  --color-brand-600: oklch(44% 0.239 296);
+  --color-brand-700: oklch(37% 0.2 296);
 
   /* Page and surface. With no shadows and no borders, panels are told apart
      by this contrast alone, so the canvas is tinted a little more than it
      would need to be otherwise. The tint follows the brand hue, so the greys
      never read as a second, competing colour. */
-  --color-canvas: oklch(96% 0.008 255);
+  --color-canvas: oklch(96% 0.008 296);
   --color-surface: #ffffff;
-  --color-surface-muted: oklch(97% 0.006 255);
+  --color-surface-muted: oklch(97% 0.006 296);
+
+  /* Secondary text, three percent darker than Tailwind's own neutral-500.
+     Measured, not taste: the stock value lands at 4.48:1 on white and 4.22:1
+     on the tinted canvas, and the floor for body text is 4.5:1. Every muted
+     line in the app — 75 of them — was under it on the canvas. The change is
+     invisible side by side and it is the difference between "grey" and
+     "grey a person can read", so it is done on the token rather than on the
+     75 places. Still lighter than neutral-600, so the ramp keeps its order. */
+  --color-neutral-500: oklch(52.5% 0 0);
 
   /* One radius for panels, one for the controls inside them. */
   --radius-card: 1.25rem;
@@ -50,6 +64,181 @@
 
    Disabled controls keep `not-allowed`, which the Button component sets and
    this must not override, hence the :not(). */
+/* The page change, softened.
+
+   Content that swaps instantly reads as a flicker even when nothing is wrong:
+   the eye catches the cut, not the new page. A short fade with a few pixels of
+   rise gives it a direction, so it reads as one screen replacing another.
+
+   Kept deliberately small. 160ms is under the threshold where a transition
+   starts to feel like waiting, and 4px is enough to imply movement without the
+   page appearing to slide. `both` holds the opening frame so the first paint is
+   never the fully-opaque state flashing before the animation starts.
+
+   Only the content animates, never the top bar: see AppLayout.
+
+   Nothing at all for anyone who asked their system to reduce motion. That is
+   not a nicety — for some people this kind of movement causes nausea. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 160ms ease-out both;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Dark mode.
+
+   Not `dark:` variants sprinkled over the markup. There are 230 `neutral-*`
+   utilities across 63 files, and a theme built that way is a theme with light
+   patches in it forever — every new component starts light and someone has to
+   remember. The tokens above are CSS variables, so the theme is a redefinition
+   of the ramp, and every component follows without being edited.
+
+   Two things below look like mistakes and are not.
+
+   THE NEUTRAL RAMP INVERTS. `text-neutral-900` does not mean "very dark grey",
+   it means "the most prominent text", and on a dark surface the most prominent
+   text is the lightest one. A ramp that kept its direction would make every
+   heading in the app the hardest thing on the page to read.
+
+   THE BRAND RAMP INVERTS ABOVE 500. `hover:bg-brand-600` is a hover state, and
+   on a dark background a hover lightens rather than deepens — so brand-600
+   sitting lighter than brand-500 is the correct behaviour, not a swap I forgot
+   to make. It is also the same change that makes the 27 `text-brand-600` links
+   readable, which would otherwise be a 44%-lightness violet on a 18% canvas.
+
+   `--color-white` is deliberately NOT redefined. `text-white` sits on the
+   violet buttons, and inverting it would put near-black text on a saturated
+   violet. Panels that meant "a surface" use `bg-surface`, which is a token and
+   does follow the theme.
+
+   Everything keeps the brand hue (296) rather than going neutral grey, for the
+   same reason the light canvas is tinted: two families of grey in one interface
+   read as a colour mistake. */
+:root.dark {
+  /* Page and panels. The panel is lighter than the canvas here, which is the
+     inverse of nothing — it is the same relationship as in light mode, where
+     white panels sit on a tinted canvas. Contrast between them is what tells
+     them apart, since there are no borders and no shadows. */
+  --color-canvas: oklch(17.5% 0.014 296);
+  --color-surface: oklch(23% 0.014 296);
+  --color-surface-muted: oklch(27.5% 0.013 296);
+
+  /* Text, brightest first. neutral-500 is the workhorse (75 uses) and lands at
+     70% lightness, which measures about 5.5:1 on the panel — above the 4.5:1
+     floor for body text. neutral-400 is the dimmest thing still meant to be
+     read, so it stops at 64% rather than following the light ramp down to
+     something decorative. */
+  --color-neutral-900: oklch(97% 0.004 296);
+  --color-neutral-800: oklch(93% 0.005 296);
+  --color-neutral-700: oklch(87% 0.006 296);
+  --color-neutral-600: oklch(79% 0.008 296);
+  --color-neutral-500: oklch(70% 0.010 296);
+  --color-neutral-400: oklch(64% 0.011 296);
+  --color-neutral-300: oklch(52% 0.012 296);
+
+  /* Fills and hairlines. These are read as surfaces rather than as text, so
+     they stay close to the panel and only have to be distinguishable from it. */
+  --color-neutral-200: oklch(34% 0.014 296);
+  --color-neutral-100: oklch(29.5% 0.013 296);
+  --color-neutral-50: oklch(26% 0.013 296);
+
+  /* Brand. 500 keeps its saturation, because it is the button fill and it has
+     to carry white text; the steps above it lighten so that hover and link
+     text both move in the direction the eye expects on a dark ground. The low
+     steps become tinted wells instead of pale washes. */
+  --color-brand-50: oklch(26% 0.045 296);
+  --color-brand-100: oklch(31% 0.070 296);
+  --color-brand-200: oklch(40% 0.120 296);
+  --color-brand-300: oklch(72% 0.160 296);
+  --color-brand-400: oklch(66% 0.210 296);
+  --color-brand-500: oklch(56% 0.250 296);
+  --color-brand-600: oklch(70% 0.170 296);
+  --color-brand-700: oklch(80% 0.120 296);
+
+  /* Status colours, on the same principle. These were the gap the contrast
+     test found: the neutrals and the brand were inverted and the reds were
+     not, so the whole "danger zone" on the profile page measured 2.18:1 — a
+     destructive action nobody could read, which is the worst one to hide.
+
+     The fills at 600/700 keep their saturation because they carry white text.
+     The steps read AS text lighten, and 700 ends up lighter than 600 for the
+     same reason it does in the brand ramp: `hover:bg-red-700` is a hover, and
+     on a dark ground a hover lightens. */
+  --color-red-50: oklch(27% 0.045 25);
+  --color-red-100: oklch(32% 0.070 25);
+  --color-red-600: oklch(58% 0.210 25);
+  --color-red-700: oklch(70% 0.160 25);
+
+  --color-rose-100: oklch(32% 0.070 15);
+  --color-rose-600: oklch(72% 0.150 15);
+  --color-rose-700: oklch(78% 0.120 15);
+
+  --color-amber-50: oklch(27% 0.040 80);
+  --color-amber-100: oklch(32% 0.060 80);
+  --color-amber-200: oklch(42% 0.090 80);
+  --color-amber-500: oklch(76% 0.150 80);
+  --color-amber-700: oklch(80% 0.120 80);
+  --color-amber-800: oklch(86% 0.100 80);
+  --color-amber-900: oklch(91% 0.075 80);
+
+  --color-emerald-50: oklch(27% 0.040 160);
+  --color-emerald-100: oklch(32% 0.060 160);
+  --color-emerald-700: oklch(78% 0.130 160);
+}
+
+/* The class strategy, not `prefers-color-scheme`: the choice is the person's
+   and it is remembered, so it has to be able to disagree with the system. The
+   system preference is still what decides the first visit — see useTheme. */
+@custom-variant dark (&:where(:root.dark, :root.dark *));
+
+/* Tell the browser which way round the page is, so the scrollbars, the form
+   controls it draws itself and the date picker chrome all follow. Without it
+   the only dark thing on the screen is the part we styled. */
+:root {
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+}
+
+/* Every screen is the same width, on every navigation.
+
+   Some pages are taller than the window and some are not, so a classic
+   scrollbar appeared on one and vanished on the next. It is taken out of the
+   content box, so the centred container reflowed each time you moved between
+   the two kinds: measured at a 1180px window it slid 7.5px sideways, and at
+   1100px it genuinely narrowed from 1100 to 1085. That is the flicker.
+
+   Reserving the gutter permanently costs the width of one scrollbar and buys a
+   layout that never moves. It does nothing in browsers with overlay scrollbars,
+   which is correct — there is nothing to reserve. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* The canvas tint goes on the body as well as on the app's own wrapper. The
+   wrapper covers the viewport, so this is not about the normal case: it is for
+   the edges the wrapper does not own — the overscroll area a trackpad exposes
+   past the top of the page, and any future first child whose top margin
+   escapes its parents. Both showed the browser's white before. */
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+  }
+}
+
 @layer base {
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),

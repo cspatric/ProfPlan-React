@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 
 type PanelContent = {
-  description: string
-  buttonText: string
+  /** Translation keys, not sentences: the panel is rendered, not stored. */
+  descriptionKey: string
+  buttonKey: string
   to: string
 }
 
@@ -10,19 +12,20 @@ type PanelContent = {
 // is invited to create an account, and vice versa.
 const panels: Record<string, PanelContent> = {
   '/login': {
-    description: "If you don't have an account, you can create one right now",
-    buttonText: 'Create Account',
+    descriptionKey: 'auth.panelToRegister',
+    buttonKey: 'auth.createAccount',
     to: '/register',
   },
   '/register': {
-    description: 'If you already have an account, you can sign in right now',
-    buttonText: 'Sign In',
+    descriptionKey: 'auth.panelToLogin',
+    buttonKey: 'auth.signIn',
     to: '/login',
   },
 }
 
 export function AuthLayout() {
   const { pathname } = useLocation()
+  const { t } = useTranslation()
   const panel = panels[pathname] ?? panels['/login']
 
   return (
@@ -33,15 +36,17 @@ export function AuthLayout() {
         <span className="absolute top-10 text-xl font-bold">ProfPlan</span>
 
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Hello, Teacher</h2>
+          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
+            {t('auth.helloTeacher')}
+          </h2>
 
-          <p className="max-w-xs text-sm text-brand-100">{panel.description}</p>
+          <p className="max-w-xs text-sm text-brand-100">{t(panel.descriptionKey)}</p>
 
           <Link
             to={panel.to}
             className="rounded-control mt-2 inline-flex items-center justify-center bg-white px-8 py-2.5 text-sm font-bold text-brand-600 transition hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            {panel.buttonText}
+            {t(panel.buttonKey)}
           </Link>
         </div>
       </aside>
