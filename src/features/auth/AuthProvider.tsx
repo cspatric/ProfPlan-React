@@ -4,6 +4,7 @@ import { authApi } from './api'
 import { AuthContext } from './auth-context'
 import type { AuthContextValue } from './auth-context'
 import type { LoginPayload, RegisterPayload, SetPasswordPayload, User } from './types'
+import { clearTabCache } from '@/lib/tab-cache'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (confirmation: { password?: string; confirmEmail?: string }) => {
       await authApi.deleteAccount(confirmation)
       // There is no account to be signed in to any more.
+      clearTabCache()
       setUser(null)
     },
     [],
@@ -66,6 +68,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await authApi.logout()
     } finally {
+      // Before setUser, and in `finally` so it also runs when the server call
+      // failed: the lists cached for this tab are one account's data, and the
+      // next person to sign in here must not see them while their own request
+      // is still in flight.
+      clearTabCache()
       setUser(null)
     }
   }, [])

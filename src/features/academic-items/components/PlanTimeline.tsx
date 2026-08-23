@@ -67,7 +67,7 @@ export function PlanTimeline({ items, basePath }: PlanTimelineProps) {
             )}
 
             {startsDay && (
-              <p className="pt-1 pb-2 pl-14 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
+              <p className="pt-1 pb-2 pl-14 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
                 {dayHeading(item.startsAt)}
               </p>
             )}
