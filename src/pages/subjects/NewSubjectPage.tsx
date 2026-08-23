@@ -1,20 +1,22 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
+import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
 import { AppearancePicker } from '@/features/catalogs/components/AppearancePicker'
 import { useCatalogs } from '@/features/catalogs/useCatalogs'
 import { SubjectCard } from '@/features/subjects/components/SubjectCard'
+import { useTranslation } from 'react-i18next'
 import { subjectsApi } from '@/features/subjects/api'
 import { useForm } from '@/lib/useForm'
 import { LIMITS, all, maxLength, required } from '@/lib/validation'
 
 const RULES = {
-  name: all(required('The subject name'), maxLength(LIMITS.subjectName.max, 'The subject name')),
-  knowledgeArea: maxLength(LIMITS.knowledgeArea.max, 'The knowledge area'),
-  description: maxLength(LIMITS.description.max, 'The description'),
+  name: all(required('fields.subjectName'), maxLength(LIMITS.subjectName.max, 'fields.subjectName')),
+  knowledgeArea: maxLength(LIMITS.knowledgeArea.max, 'fields.knowledgeArea'),
+  description: maxLength(LIMITS.description.max, 'fields.description'),
 }
 
 export function NewSubjectPage() {
@@ -25,6 +27,7 @@ export function NewSubjectPage() {
   const [iconId, setIconId] = useState<string | null>(null)
   const [colorId, setColorId] = useState<string | null>(null)
 
+  const { t } = useTranslation()
   const form = useForm({
     initial: { name: '', knowledgeArea: '', description: '' },
     rules: RULES,
@@ -44,7 +47,13 @@ export function NewSubjectPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Create Subject</h1>
+      {/* One level up is the list, which is also where this form navigates on
+          success — so the way back and the way forward agree. */}
+      <BackLink to="/subjects">{t('subjects.count')}</BackLink>
+
+      <h1 className="mt-4 text-2xl font-bold tracking-tight text-neutral-900">
+        {t('subjects.create')}
+      </h1>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
         <form
@@ -54,34 +63,33 @@ export function NewSubjectPage() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
-              label="Subject name:"
+              label={t('subjects.nameLabel')}
               required
               maxLength={LIMITS.subjectName.max}
               {...form.field('name')}
             />
 
             <Input
-              label="Knowledge area:"
-              placeholder="E.g.: STEM"
+              label={t('subjects.knowledgeAreaLabel')}
+              placeholder={t('subjects.knowledgeAreaExample')}
               maxLength={LIMITS.knowledgeArea.max}
               {...form.field('knowledgeArea')}
             />
           </div>
 
           <Textarea
-            label="Description:"
+            label={t('subjects.descriptionLabel')}
             rows={5}
             maxLength={LIMITS.description.max}
             {...form.field('description')}
           />
 
           <fieldset className="flex flex-col gap-4 border-0 p-0">
-            <legend className="mb-1 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
-              Appearance
+            <legend className="mb-1 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+              {t('subjects.appearance')}
             </legend>
             <p className="-mt-1 text-xs text-neutral-500">
-              Optional, and only for finding this subject quickly in a list. The preview
-              on the right updates as you pick.
+              {t('subjects.appearanceHint')}
             </p>
 
             <AppearancePicker
@@ -100,7 +108,7 @@ export function NewSubjectPage() {
           )}
 
           <Button type="submit" loading={form.submitting} className="self-end px-6">
-            Create Subject
+            {t('subjects.create')}
           </Button>
         </form>
 
@@ -108,7 +116,7 @@ export function NewSubjectPage() {
             because the card inside is h-full, so without it the preview grows
             to the height of the form beside it and reads as an empty panel. */}
         <aside className="self-start">
-          <p className="mb-2 text-xs font-medium text-neutral-500">Preview</p>
+          <p className="mb-2 text-xs font-medium text-neutral-500">{t('common.preview')}</p>
           <SubjectCard
             icons={icons}
             colors={colors}

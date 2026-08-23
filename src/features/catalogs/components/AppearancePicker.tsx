@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { CheckIcon } from '@/components/ui/Icon'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { iconUrl } from '../types'
@@ -32,6 +33,7 @@ export function AppearancePicker({
   onIconChange,
   onColorChange,
 }: AppearancePickerProps) {
+  const { t } = useTranslation()
   if (loading) {
     return (
       <div className="flex flex-col gap-3">
@@ -77,7 +79,7 @@ export function AppearancePicker({
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-medium text-neutral-500">Icon:</p>
+        <p className="text-xs font-medium text-neutral-500">{t('catalogs.iconLabel')}</p>
 
         <div className="grid grid-cols-6 gap-2 sm:grid-cols-10">
           {icons.map((icon) => {
