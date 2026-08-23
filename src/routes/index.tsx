@@ -1,7 +1,7 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
-import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { LibraryPage } from '@/pages/LibraryPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { SetPasswordPage } from '@/pages/SetPasswordPage'
@@ -55,7 +55,7 @@ export const router = createBrowserRouter([
             path: '/subjects/:id/plans/:planId/items/:itemId',
             element: <ItemDetailPage />,
           },
-          { path: '/library', element: <ComingSoonPage title="Library" /> },
+          { path: '/library', element: <LibraryPage /> },
           { path: '/profile', element: <ProfilePage /> },
           { path: '/set-password', element: <SetPasswordPage /> },
         ],

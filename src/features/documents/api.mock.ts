@@ -38,6 +38,11 @@ export const mockDocumentsApi: DocumentsApi = {
     return readDocuments().filter((d) => d.subjectId === subjectId)
   },
 
+  async listAll() {
+    await delay(200)
+    return readDocuments()
+  },
+
   async upload({ subjectId, title, file }) {
     await delay(500)
     const document: Document = {

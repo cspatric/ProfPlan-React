@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DeleteButton } from '@/components/ui/DeleteButton'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -32,6 +33,7 @@ export function DocumentsPanel({
   onUpload,
   onRemove,
 }: DocumentsPanelProps) {
+  const { t } = useTranslation()
   const [pendingDelete, setPendingDelete] = useState<Document | null>(null)
   const [open, setOpen] = useState(false)
   const formId = useId()
@@ -55,9 +57,9 @@ export function DocumentsPanel({
           className="focus-visible:outline-brand-500 flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-neutral-800">Add material</span>
+            <span className="text-sm font-semibold text-neutral-800">{t('documents.addMaterial')}</span>
             <span className="text-xs text-neutral-500">
-              A syllabus or reference the AI can plan from
+              {t('documents.addMaterialHint')}
             </span>
           </span>
           <ChevronDownIcon
@@ -73,7 +75,10 @@ export function DocumentsPanel({
       </div>
 
       <section className="rounded-card bg-surface flex flex-col gap-3 px-5 py-4">
-        <h3 className="text-xs font-semibold tracking-wide text-neutral-400 uppercase">
+        {/* neutral-500, not 400. A section label is text somebody reads, and
+            the 400 step measures 2.58:1 on a white panel — it is the ramp's
+            decorative end, for a placeholder or a hairline. */}
+        <h3 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
           Attached files{documents.length > 0 && ` (${documents.length})`}
         </h3>
 
@@ -85,8 +90,7 @@ export function DocumentsPanel({
           </div>
         ) : documents.length === 0 ? (
           <p className="py-2 text-sm text-neutral-500">
-            Nothing attached yet. Plans are generated from the subject alone until you
-            add something here.
+            {t('documents.panelEmpty')}
           </p>
         ) : (
           <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto">
@@ -122,10 +126,7 @@ export function DocumentsPanel({
           setPendingDelete(null)
         }}
       >
-        <p>
-          The AI stops reading it. Plans already generated keep what they were written
-          from; only future generations change.
-        </p>
+        <p>{t('documents.removeHintPanel')}</p>
       </ConfirmDialog>
     </div>
   )

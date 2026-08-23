@@ -1,8 +1,11 @@
 import { useId, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { useViolationText } from '@/lib/useViolationText'
 import { LIMITS, all, maxLength, required } from '@/lib/validation'
+import type { Violation } from '@/lib/validation'
 import { ACCEPTED_EXTENSIONS, MAX_SIZE_MB } from '../types'
 
 /**
@@ -22,8 +25,8 @@ function validateFile(file: File): string | null {
 }
 
 const validateTitle = all(
-  required('The title'),
-  maxLength(LIMITS.documentTitle.max, 'The title'),
+  required('fields.title'),
+  maxLength(LIMITS.documentTitle.max, 'fields.title'),
 )
 
 export function DocumentUploadForm({
@@ -42,7 +45,13 @@ export function DocumentUploadForm({
   const titleRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [title, setTitle] = useState('')
-  const [titleError, setTitleError] = useState<string | undefined>()
+  // The violation, not the sentence: this form keeps its own field state (it
+  // is not a <form>, see below) but it must not phrase a message of its own —
+  // that seam lives in one place, `useViolationText`.
+  const [titleViolation, setTitleViolation] = useState<Violation | null>(null)
+  const { t } = useTranslation()
+  const say = useViolationText()
+  const titleError = titleViolation ? say(titleViolation) : undefined
   const [error, setError] = useState<string | null>(null)
 
   function handleSelectFile(selected: File | null) {
@@ -68,7 +77,7 @@ export function DocumentUploadForm({
   function changeTitle(value: string) {
     setTitle(value)
     // Same rule as everywhere else: only re-check what is already complaining.
-    if (titleError) setTitleError(validateTitle(value) ?? undefined)
+    if (titleViolation) setTitleViolation(validateTitle(value))
   }
 
   async function handleSubmit() {
@@ -79,7 +88,7 @@ export function DocumentUploadForm({
 
     const problem = validateTitle(title)
     if (problem) {
-      setTitleError(problem)
+      setTitleViolation(problem)
       titleRef.current?.focus()
       return
     }
@@ -88,7 +97,7 @@ export function DocumentUploadForm({
       await onUpload({ title: title.trim(), file })
       setFile(null)
       setTitle('')
-      setTitleError(undefined)
+      setTitleViolation(null)
       if (inputRef.current) inputRef.current.value = ''
     } catch {
       // error message is already exposed by the hook (via the page's error prop)
@@ -132,7 +141,7 @@ export function DocumentUploadForm({
 
       {file && (
         <Input
-          label="Document title:"
+          label={t('documents.titleLabel')}
           required
           ref={titleRef}
           data-field="title"
@@ -140,7 +149,7 @@ export function DocumentUploadForm({
           value={title}
           error={titleError}
           onChange={(e) => changeTitle(e.target.value)}
-          onBlur={() => setTitleError(validateTitle(title) ?? undefined)}
+          onBlur={() => setTitleViolation(validateTitle(title))}
           onKeyDown={(e) => {
             // What the removed <form> used to give for free.
             if (e.key === 'Enter') {
@@ -162,7 +171,7 @@ export function DocumentUploadForm({
         disabled={!file}
         className="self-end px-6"
       >
-        Upload
+        {t('documents.upload')}
       </Button>
     </div>
   )

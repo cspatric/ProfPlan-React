@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/Alert'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DeleteButton } from '@/components/ui/DeleteButton'
@@ -41,6 +42,7 @@ export function DocumentPicker({
   onUpload,
   onRemove,
 }: DocumentPickerProps) {
+  const { t } = useTranslation()
   const [uploadOpen, setUploadOpen] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<Document | null>(null)
   const formId = useId()
@@ -76,10 +78,7 @@ export function DocumentPicker({
           ))}
         </div>
       ) : documents.length === 0 ? (
-        <p className="text-sm text-neutral-500">
-          No material attached to this subject yet. The plan is written from the subject
-          and from what you wrote above; upload a file below to have the AI read it too.
-        </p>
+        <p className="text-sm text-neutral-500">{t('documents.pickerEmpty')}</p>
       ) : (
         <>
           <div className="flex items-center justify-between gap-3">
@@ -157,7 +156,7 @@ export function DocumentPicker({
           aria-controls={formId}
           className="focus-visible:outline-brand-500 flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition hover:bg-neutral-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
-          <span className="text-sm font-medium text-neutral-700">Upload a new file</span>
+          <span className="text-sm font-medium text-neutral-700">{t('documents.uploadNew')}</span>
           <ChevronDownIcon
             className={`size-4 shrink-0 text-neutral-400 transition ${uploadOpen ? 'rotate-180' : ''}`}
           />
@@ -185,9 +184,7 @@ export function DocumentPicker({
           setPendingDelete(null)
         }}
       >
-        <p>
-          The AI stops reading it, here and everywhere else in this subject.
-        </p>
+        <p>{t('documents.removeHintSubject')}</p>
       </ConfirmDialog>
     </div>
   )

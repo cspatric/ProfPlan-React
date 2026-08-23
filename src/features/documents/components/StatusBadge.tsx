@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { formatRemaining, progressRatio, remainingSeconds } from '../ingestion-estimate'
 import type { Sample } from '../ingestion-estimate'
 import type { Document, IngestionStatus } from '../types'
@@ -36,6 +37,7 @@ export function StatusBadge({
   /** Recent readings of this document's progress, for the estimate. */
   samples?: Sample[]
 }) {
+  const { t } = useTranslation()
   if (document.status !== 'processing') {
     return (
       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STYLES[document.status]}`}>
@@ -51,7 +53,7 @@ export function StatusBadge({
     return (
       <div
         role="progressbar"
-        aria-label="Reading the document"
+        aria-label={t('documents.readingDocument')}
         className="flex shrink-0 flex-col items-end gap-1"
       >
         <div className="h-1.5 w-28 overflow-hidden rounded-full bg-neutral-200">
@@ -68,7 +70,7 @@ export function StatusBadge({
       aria-valuemin={0}
       aria-valuemax={document.chunksTotal ?? 0}
       aria-valuenow={document.chunksDone ?? 0}
-      aria-label="Indexing"
+      aria-label={t('documents.indexing')}
       className="flex shrink-0 flex-col items-end gap-1"
     >
       <div className="h-1.5 w-28 overflow-hidden rounded-full bg-neutral-200">
