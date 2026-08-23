@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { errorMessage } from '@/lib/error-message'
@@ -29,10 +30,11 @@ export function ConfirmDialog({
   open,
   title,
   children,
-  confirmLabel = 'Delete',
+  confirmLabel,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation()
   const [working, setWorking] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -61,7 +63,7 @@ export function ConfirmDialog({
 
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onCancel} disabled={working}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button
             type="button"
@@ -69,7 +71,10 @@ export function ConfirmDialog({
             loading={working}
             className="bg-red-600 hover:bg-red-700 focus-visible:outline-red-600"
           >
-            {confirmLabel}
+            {/* Defaulted here rather than in the signature: the default is a
+                translated word, and a parameter default is evaluated before the
+                hook that could translate it exists. */}
+            {confirmLabel ?? t('common.delete')}
           </Button>
         </div>
       </div>

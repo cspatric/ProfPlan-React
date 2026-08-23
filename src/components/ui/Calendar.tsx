@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/ui/Icon'
 import { fromIso, toIso } from '@/lib/date'
 
@@ -28,6 +29,7 @@ function monthGrid(month: Date): Date[] {
 }
 
 export function Calendar({ value, onSelect, min, max }: CalendarProps) {
+  const { t } = useTranslation()
   const selected = fromIso(value)
   const [month, setMonth] = useState(() => startOfMonth(selected ?? new Date()))
 
@@ -42,7 +44,7 @@ export function Calendar({ value, onSelect, min, max }: CalendarProps) {
         <button
           type="button"
           onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1, 12))}
-          aria-label="Previous month"
+          aria-label={t('common.previousMonth')}
           className="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-800"
         >
           <ChevronLeftIcon className="size-4" />
@@ -55,7 +57,7 @@ export function Calendar({ value, onSelect, min, max }: CalendarProps) {
         <button
           type="button"
           onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1, 12))}
-          aria-label="Next month"
+          aria-label={t('common.nextMonth')}
           className="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-800"
         >
           <ChevronRightIcon className="size-4" />
