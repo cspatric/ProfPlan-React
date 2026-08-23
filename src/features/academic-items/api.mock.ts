@@ -48,4 +48,12 @@ export const mockAcademicItemsApi: AcademicItemsApi = {
     await delay(150)
     return []
   },
+
+  // Same reasoning: a hand-written seed asked for no figures. Kept explicit
+  // rather than left off the mock, so the mocked app exercises the empty case
+  // the real one hits most of the time.
+  async figures() {
+    await delay(150)
+    return []
+  },
 }

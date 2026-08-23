@@ -1,11 +1,17 @@
 import { http } from '@/lib/http'
-import type { AcademicItem, AcademicItemsApi, ItemSource } from './types'
+import type {
+  AcademicItem,
+  AcademicItemsApi,
+  ItemFigure,
+  ItemSource,
+} from './types'
 
 /**
  * Real adapter. Endpoint (prefixed by VITE_API_URL, e.g. /api/v1):
  *   GET /academic-items?module_id=&limit=&offset=  -> AcademicItemResponse[]
  *   GET /academic-items/{item_id}                  -> AcademicItemResponse
  *   GET /academic-items/{item_id}/sources          -> ItemSourceResponse[]
+ *   GET /academic-items/{item_id}/figures          -> ItemFigureResponse[]
  */
 
 type AcademicItemResponse = {
@@ -54,6 +60,19 @@ type ItemSourceResponse = {
   similarity: number | null
 }
 
+type ItemFigureResponse = {
+  uuid: string
+  path: string
+  /** Path from the API root, prefix already included. */
+  url: string
+  alt_text: string
+  caption: string | null
+  source_url: string | null
+  licence: string
+  width: number | null
+  height: number | null
+}
+
 export const httpAcademicItemsApi: AcademicItemsApi = {
   async listByModule(moduleId) {
     const data = await http<AcademicItemResponse[]>(
@@ -76,6 +95,26 @@ export const httpAcademicItemsApi: AcademicItemsApi = {
         section: s.section,
         excerpt: s.excerpt,
         similarity: s.similarity,
+      }),
+    )
+  },
+
+  async figures(itemId) {
+    const data = await http<ItemFigureResponse[]>(`/academic-items/${itemId}/figures`)
+    return data.map(
+      (f): ItemFigure => ({
+        id: f.uuid,
+        path: f.path,
+        // Used as-is: the backend already sends the path from the API root,
+        // prefix included, so running it through VITE_API_URL again would
+        // double the prefix.
+        url: f.url,
+        alt: f.alt_text,
+        caption: f.caption,
+        sourceUrl: f.source_url,
+        licence: f.licence,
+        width: f.width,
+        height: f.height,
       }),
     )
   },

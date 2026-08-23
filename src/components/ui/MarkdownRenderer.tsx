@@ -3,6 +3,7 @@ import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import 'katex/dist/katex.min.css'
+import type { ItemFigure } from '@/features/academic-items/types'
 import { normalizeLatex } from '@/lib/latex'
 
 /**
@@ -16,8 +17,24 @@ import { normalizeLatex } from '@/lib/latex'
  * The element styles are written out here rather than pulled from a typography
  * plugin: there are a dozen of them, they have to match the rest of the app's
  * tokens, and a plugin would be a second source of truth for the same look.
+ *
+ * Images are a special case, and `figures` is why. The AI does not choose a
+ * picture, it describes one, and the backend resolves that description against
+ * a free-licence archive. So the markdown carries a storage path, not a URL,
+ * and the licence and author come back separately — matched up here, by path.
+ * An image whose figure is unknown is dropped rather than requested: a bare
+ * storage path would 404 against this origin, and a picture shown without its
+ * credit is a licence not honoured.
  */
-export default function MarkdownRenderer({ children }: { children: string }) {
+export default function MarkdownRenderer({
+  children,
+  figures = [],
+}: {
+  children: string
+  figures?: ItemFigure[]
+}) {
+  const byPath = new Map(figures.map((figure) => [figure.path, figure]))
+
   return (
     <div className="text-sm leading-relaxed text-neutral-700">
       <ReactMarkdown
@@ -66,6 +83,48 @@ export default function MarkdownRenderer({ children }: { children: string }) {
             </blockquote>
           ),
           hr: () => <hr className="my-6 border-neutral-200" />,
+          img: ({ src, alt }) => {
+            const figure = typeof src === 'string' ? byPath.get(src) : undefined
+            if (!figure) return null
+            return (
+              <figure className="my-5 flex flex-col items-center gap-2">
+                <img
+                  src={figure.url}
+                  alt={alt || figure.alt}
+                  width={figure.width ?? undefined}
+                  height={figure.height ?? undefined}
+                  // The intrinsic size is sent so the space is reserved before
+                  // the bytes arrive: without it the text under a figure jumps
+                  // down as each one loads, which is worst on the page a
+                  // teacher is reading.
+                  loading="lazy"
+                  // The white plate stays white in dark mode, on purpose. Most
+                  // of the diagrams worth having are line art on a transparent
+                  // background — a labelled neuron is black strokes and black
+                  // text — and on a dark surface that is an invisible figure.
+                  // A light plate behind it is what makes it legible in both
+                  // themes; the ring keeps it from floating.
+                  className="rounded-control max-h-96 w-auto max-w-full bg-white ring-1 ring-neutral-200"
+                />
+                {figure.caption && (
+                  <figcaption className="max-w-prose text-center text-xs text-neutral-500">
+                    {figure.sourceUrl ? (
+                      <a
+                        href={figure.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="underline underline-offset-2 hover:text-neutral-700"
+                      >
+                        {figure.caption}
+                      </a>
+                    ) : (
+                      figure.caption
+                    )}
+                  </figcaption>
+                )}
+              </figure>
+            )
+          },
           code: ({ className, children }) => {
             // A fenced block arrives with a language class; inline code does
             // not, and the two want opposite treatments.

@@ -1,11 +1,14 @@
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
+import { BackLink } from '@/components/ui/BackLink'
 import { ClipboardCheckIcon, DownloadIcon, FileTextIcon } from '@/components/ui/Icon'
 import { Markdown } from '@/components/ui/Markdown'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { SourcesPanel } from '@/features/academic-items/components/SourcesPanel'
 import { useAcademicItem } from '@/features/academic-items/useAcademicItem'
 import { isPending } from '@/features/academic-items/useAcademicItemsByPlan'
+import { useItemFigures } from '@/features/academic-items/useItemFigures'
 import { useItemSources } from '@/features/academic-items/useItemSources'
 import { useModulesByPlan } from '@/features/modules/useModulesByPlan'
 import { useSubject } from '@/features/subjects/useSubject'
@@ -35,6 +38,7 @@ export function ItemDetailPage() {
     itemId: string
   }>()
   const subjectId = id ?? ''
+  const { t } = useTranslation()
 
   const { subject } = useSubject(subjectId)
   const { item, loading, error } = useAcademicItem(itemId ?? '')
@@ -43,6 +47,10 @@ export function ItemDetailPage() {
   // as the body, so asking earlier would answer "none" about an activity that
   // is still being written.
   const { sources, loaded } = useItemSources(itemId ?? '', Boolean(item?.content))
+  // Same gate as the sources: the figures are resolved while the body is being
+  // written, so asking before there is a body answers "none" about an activity
+  // whose pictures are still being fetched.
+  const { figures } = useItemFigures(itemId ?? '', Boolean(item?.content))
 
   const module = modules.find((m) => m.id === item?.moduleId) ?? null
   const Icon = item?.isGraded ? ClipboardCheckIcon : FileTextIcon
@@ -55,7 +63,7 @@ export function ItemDetailPage() {
           to={`/subjects/${subjectId}/plans/${planId}`}
           className="text-brand-600 mt-4 inline-block text-sm hover:underline"
         >
-          Back to the plan
+          {t('common.backToPlan')}
         </Link>
       </div>
     )
@@ -64,15 +72,10 @@ export function ItemDetailPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Link
-          to={`/subjects/${subjectId}/plans/${planId}`}
-          className="hover:text-brand-600 text-xs text-neutral-500 hover:underline"
-        >
-          ← {subject?.name ?? 'Plan'}
-        </Link>
+        <BackLink to={`/subjects/${subjectId}/plans/${planId}`}>{subject?.name ?? t('common.plan')}</BackLink>
 
         {loading ? (
-          <Skeleton className="mt-2 h-8 w-80" />
+          <Skeleton className="mt-4 h-8 w-80" />
         ) : (
           <div className="mt-1 flex items-center gap-3">
             <span
@@ -98,7 +101,7 @@ export function ItemDetailPage() {
                 className="rounded-control bg-brand-500 hover:bg-brand-600 focus-visible:outline-brand-500 inline-flex shrink-0 items-center gap-2 px-4 py-2 text-sm font-semibold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <DownloadIcon className="size-4" />
-                Download PDF
+                {t('item.downloadPdf')}
               </a>
             )}
           </div>
@@ -114,7 +117,7 @@ export function ItemDetailPage() {
               ))}
             </div>
           ) : item?.content ? (
-            <Markdown>{item.content}</Markdown>
+            <Markdown figures={figures}>{item.content}</Markdown>
           ) : item && isPending(item) ? (
             // Still in the queue. The hook keeps checking, so this resolves
             // into the material without the page being reloaded.
@@ -125,47 +128,36 @@ export function ItemDetailPage() {
               />
               <p role="status" className="text-sm font-medium text-neutral-700">
                 {item.generationStatus === 'processing'
-                  ? 'Writing this activity now.'
-                  : 'This activity is in the queue.'}
+                  ? t('item.writingNow')
+                  : t('item.queued')}
               </p>
-              <p className="max-w-sm text-xs text-neutral-500">
-                Every activity in the plan is written separately, so they arrive one by
-                one. You can carry on elsewhere: this page fills itself in when the
-                material is ready, without being reloaded.
-              </p>
+              <p className="max-w-sm text-xs text-neutral-500">{t('item.queuedHint')}</p>
             </div>
           ) : item?.generationStatus === 'failed' ? (
-            <Alert tone="warning">
-              The AI could not write this activity. The rest of the plan is unaffected,
-              and its place in the plan is still on the right; only the material is
-              missing. Creating the plan again is what produces it.
-            </Alert>
+            <Alert tone="warning">{t('item.failed')}</Alert>
           ) : (
             // Neither queued nor failed: an item that was never given material,
             // which is what an entry added by hand looks like.
             <div className="flex flex-col gap-2 py-8">
               <p className="text-sm font-medium text-neutral-700">
-                Nothing written for this activity yet.
+                {t('item.emptyTitle')}
               </p>
-              <p className="max-w-md text-sm text-neutral-500">
-                It has its place in the plan, on the right, but no material of its own.
-                Activities added by hand start out this way.
-              </p>
+              <p className="max-w-md text-sm text-neutral-500">{t('item.emptyHint')}</p>
             </div>
           )}
         </article>
 
         <div className="flex flex-col gap-6">
           <aside className="rounded-card bg-surface flex flex-col gap-4 p-5">
-            <h2 className="text-xs font-semibold tracking-wide text-neutral-400 uppercase">
-              About this activity
+            <h2 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+              {t('item.about')}
             </h2>
 
             {loading ? (
               <Skeleton className="h-40" />
             ) : (
               <dl className="flex flex-col gap-3.5">
-                <Row label="Type">
+                <Row label={t('item.type')}>
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                       item?.isGraded
@@ -173,20 +165,20 @@ export function ItemDetailPage() {
                         : 'bg-brand-100 text-brand-700'
                     }`}
                   >
-                    {item?.isGraded ? 'Evaluation' : 'Activity'}
+                    {item?.isGraded ? t('item.evaluation') : t('item.activity')}
                   </span>
                 </Row>
 
-                <Row label="Date">
+                <Row label={t('item.date')}>
                   {item?.startsAt
                     ? item.endsAt && item.endsAt !== item.startsAt
                       ? `${formatDay(item.startsAt)} → ${formatDay(item.endsAt)}`
                       : formatDay(item.startsAt)
-                    : 'Not scheduled'}
+                    : t('common.notScheduled')}
                 </Row>
 
                 {module && (
-                  <Row label="Module">
+                  <Row label={t('item.module')}>
                     <span className="block">{module.title}</span>
                     <span className="text-xs text-neutral-500">
                       {formatDay(module.startAt)} → {formatDay(module.endsAt)}
@@ -194,9 +186,9 @@ export function ItemDetailPage() {
                   </Row>
                 )}
 
-                {subject && <Row label="Subject">{subject.name}</Row>}
+                {subject && <Row label={t('item.subject')}>{subject.name}</Row>}
 
-                {item?.description && <Row label="Summary">{item.description}</Row>}
+                {item?.description && <Row label={t('item.summary')}>{item.description}</Row>}
               </dl>
             )}
           </aside>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FileTextIcon } from '@/components/ui/Icon'
 import type { ItemSource } from '../types'
 
@@ -21,20 +22,17 @@ export function SourcesPanel({
   sources: ItemSource[]
   loaded: boolean
 }) {
+  const { t } = useTranslation()
   if (!loaded) return null
 
   return (
     <section className="rounded-card bg-surface flex flex-col gap-3 p-5">
-      <h2 className="text-xs font-semibold tracking-wide text-neutral-400 uppercase">
-        Written from
+      <h2 className="text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+        {t('sources.writtenFrom')}
       </h2>
 
       {sources.length === 0 ? (
-        <p className="text-sm text-neutral-500">
-          No source document. The AI wrote this from its own knowledge, so check it
-          against your material before handing it out. Selecting documents when creating
-          the plan is what grounds the activities in them.
-        </p>
+        <p className="text-sm text-neutral-500">{t('sources.none')}</p>
       ) : (
         <ol className="flex flex-col gap-3">
           {sources.map((source) => (

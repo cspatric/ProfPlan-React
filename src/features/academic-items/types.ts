@@ -35,6 +35,34 @@ export type ItemSource = {
   similarity: number | null
 }
 
+/**
+ * An illustration the AI asked for and the backend resolved.
+ *
+ * The model never picks a picture: it describes one, and the backend searches a
+ * free-licence archive, checks the licence and stores the file. Which is why
+ * the credit below is not optional decoration — it is the condition under which
+ * the image may be shown at all, so it renders with the figure or not at all.
+ */
+export type ItemFigure = {
+  id: string
+  /**
+   * The `src` as it appears inside the item's markdown. That is how an `<img>`
+   * in the body is matched to this figure, since the markdown carries a storage
+   * path rather than a URL.
+   */
+  path: string
+  /** Where to GET the bytes. Same origin, and cookie-authenticated. */
+  url: string
+  alt: string
+  /** What to show under the image; already includes the credit line. */
+  caption: string | null
+  /** The archive page where the credit can be verified. */
+  sourceUrl: string | null
+  licence: string
+  width: number | null
+  height: number | null
+}
+
 /** Contract that any academic-items adapter must fulfill. */
 export type AcademicItemsApi = {
   listByModule: (moduleId: string) => Promise<AcademicItem[]>
@@ -44,4 +72,10 @@ export type AcademicItemsApi = {
    * activity was written with no document behind it.
    */
   sources: (itemId: string) => Promise<ItemSource[]>
+  /**
+   * The illustrations of an item. An empty array is the common answer:
+   * most activities have no figure, and the ones that do got it because
+   * the model asked for it.
+   */
+  figures: (itemId: string) => Promise<ItemFigure[]>
 }

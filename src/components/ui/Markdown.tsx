@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
 import { Skeleton } from '@/components/ui/Skeleton'
+import type { ItemFigure } from '@/features/academic-items/types'
 
 /**
  * The markdown renderer, split out of the main bundle.
@@ -15,7 +16,13 @@ import { Skeleton } from '@/components/ui/Skeleton'
  */
 const MarkdownRenderer = lazy(() => import('./MarkdownRenderer'))
 
-export function Markdown({ children }: { children: string }) {
+export function Markdown({
+  children,
+  figures = [],
+}: {
+  children: string
+  figures?: ItemFigure[]
+}) {
   return (
     <Suspense
       fallback={
@@ -26,7 +33,7 @@ export function Markdown({ children }: { children: string }) {
         </div>
       }
     >
-      <MarkdownRenderer>{children}</MarkdownRenderer>
+      <MarkdownRenderer figures={figures}>{children}</MarkdownRenderer>
     </Suspense>
   )
 }
