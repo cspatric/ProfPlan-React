@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { errorMessage } from '@/lib/error-message'
+import { tabCache } from '@/lib/tab-cache'
 import { plansApi } from './api'
 import type { Plan } from './types'
+
+// One entry for the account, not one per subject: the endpoint returns every
+// plan and the filtering happens here, so every subject page reads the same
+// cached list.
+const cache = tabCache<Plan[]>('plans:all')
 
 /**
  * A subject's plans. The backend doesn't filter by subject (GET /plans
@@ -9,8 +15,8 @@ import type { Plan } from './types'
  * filtered on the client.
  */
 export function useSubjectPlans(subjectId: string) {
-  const [all, setAll] = useState<Plan[]>([])
-  const [loading, setLoading] = useState(true)
+  const [all, setAll] = useState<Plan[]>(cache.get() ?? [])
+  const [loading, setLoading] = useState(cache.get() === undefined)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -19,6 +25,7 @@ export function useSubjectPlans(subjectId: string) {
     plansApi
       .list()
       .then((list) => {
+        cache.set(list)
         if (!cancelled) setAll(list)
       })
       .catch((e) => {
@@ -37,7 +44,11 @@ export function useSubjectPlans(subjectId: string) {
 
   const remove = useCallback(async (id: string) => {
     await plansApi.remove(id)
-    setAll((current) => current.filter((plan) => plan.id !== id))
+    setAll((current) => {
+      const next = current.filter((plan) => plan.id !== id)
+      cache.set(next)
+      return next
+    })
   }, [])
 
   return { forSubject, loading, error, remove }

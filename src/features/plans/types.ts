@@ -1,5 +1,20 @@
 import type { ItemKind } from './item-kinds'
 
+/** The language the AI writes the plan in (backend enum: PlanLanguage). */
+export type PlanLanguage = 'en' | 'es' | 'pt'
+
+/**
+ * Offered explicitly rather than inferred from what the teacher types. The
+ * backend used to read the language off the request, which breaks on a short
+ * one — and the activities are written later, by a worker, from a prompt the
+ * planner wrote, so a plan could come back in two languages at once.
+ */
+export const PLAN_LANGUAGES: { value: PlanLanguage; label: string }[] = [
+  { value: 'pt', label: 'Português' },
+  { value: 'en', label: 'English' },
+  { value: 'es', label: 'Español' },
+]
+
 /** How demanding the plan should be (backend enum: plan_level). */
 export type PlanLevel = 'introductory' | 'intermediate' | 'advanced'
 
@@ -60,6 +75,8 @@ export type PlanCreatePayload = {
   prior_knowledge?: string
   resources?: string
   input?: string
+  /** Omitted means the backend infers it from `input`, as it always did. */
+  language?: PlanLanguage
   /**
    * Which of the subject's documents the AI should generate from. The backend
    * scopes the RAG search to exactly these (see the `content_ids` path in

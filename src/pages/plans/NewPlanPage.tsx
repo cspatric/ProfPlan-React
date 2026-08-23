@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Alert } from '@/components/ui/Alert'
+import { BackLink } from '@/components/ui/BackLink'
 import { Button } from '@/components/ui/Button'
 import { CheckboxGroup } from '@/components/ui/CheckboxGroup'
 import { DatePicker } from '@/components/ui/DatePicker'
@@ -14,7 +16,8 @@ import { plansApi } from '@/features/plans/api'
 import { COUNTED_KINDS, ITEM_KINDS } from '@/features/plans/item-kinds'
 import type { ItemKind } from '@/features/plans/item-kinds'
 import { PLAN_LEVELS } from '@/features/plans/types'
-import type { PlanLevel } from '@/features/plans/types'
+import { PLAN_LANGUAGES } from '@/features/plans/types'
+import type { PlanLanguage, PlanLevel } from '@/features/plans/types'
 import { useSubject } from '@/features/subjects/useSubject'
 import { useForm } from '@/lib/useForm'
 import {
@@ -41,25 +44,26 @@ const optional = (value: string) => {
 const count = (value: string) => (value.trim() === '' ? undefined : Number(value))
 
 const RULES = {
-  startsAt: all(required('The start date'), isoDate),
-  endsAt: all(required('The end date'), isoDate),
+  startsAt: all(required('fields.startDate'), isoDate),
+  endsAt: all(required('fields.endDate'), isoDate),
   classDuration: all(
-    required('The class duration'),
-    integerInRange(LIMITS.classDuration.min, LIMITS.classDuration.max, 'The class duration'),
+    required('fields.classDuration'),
+    integerInRange(LIMITS.classDuration.min, LIMITS.classDuration.max, 'fields.classDuration'),
   ),
   classPerWeek: all(
-    required('Classes per week'),
-    integerInRange(LIMITS.classesPerWeek.min, LIMITS.classesPerWeek.max, 'Classes per week'),
+    required('fields.classesPerWeek'),
+    integerInRange(LIMITS.classesPerWeek.min, LIMITS.classesPerWeek.max, 'fields.classesPerWeek'),
   ),
   level: () => null,
-  audience: maxLength(LIMITS.audience.max, 'The audience'),
-  objectives: maxLength(LIMITS.objectives.max, 'The objectives'),
-  priorKnowledge: maxLength(LIMITS.priorKnowledge.max, 'This field'),
-  resources: maxLength(LIMITS.resources.max, 'The resources'),
-  input: maxLength(LIMITS.aiInput.max, 'This field'),
-  activityCount: integerInRange(0, LIMITS.itemsPerKind.max, 'The number of activities'),
-  examCount: integerInRange(0, LIMITS.itemsPerKind.max, 'The number of exams'),
-  assignmentCount: integerInRange(0, LIMITS.itemsPerKind.max, 'The number of assignments'),
+  language: () => null,
+  audience: maxLength(LIMITS.audience.max, 'fields.audience'),
+  objectives: maxLength(LIMITS.objectives.max, 'fields.objectives'),
+  priorKnowledge: maxLength(LIMITS.priorKnowledge.max, 'fields.generic'),
+  resources: maxLength(LIMITS.resources.max, 'fields.resources'),
+  input: maxLength(LIMITS.aiInput.max, 'fields.generic'),
+  activityCount: integerInRange(0, LIMITS.itemsPerKind.max, 'fields.activityCount'),
+  examCount: integerInRange(0, LIMITS.itemsPerKind.max, 'fields.examCount'),
+  assignmentCount: integerInRange(0, LIMITS.itemsPerKind.max, 'fields.assignmentCount'),
 }
 
 const INITIAL = {
@@ -68,6 +72,9 @@ const INITIAL = {
   classDuration: '',
   classPerWeek: '',
   level: '',
+  // Defaults to Portuguese: it is what the teachers using this write in,
+  // and an empty language would silently fall back to inference.
+  language: 'pt',
   audience: '',
   objectives: '',
   priorKnowledge: '',
@@ -82,6 +89,7 @@ export function NewPlanPage() {
   const { id } = useParams<{ id: string }>()
   const subjectId = id ?? ''
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   const { subject } = useSubject(subjectId)
   const {
@@ -112,6 +120,7 @@ export function NewPlanPage() {
         class_duration: Number(values.classDuration),
         class_per_week: Number(values.classPerWeek),
         level: (values.level as PlanLevel) || undefined,
+        language: (values.language as PlanLanguage) || undefined,
         audience: optional(values.audience),
         objectives: optional(values.objectives),
         prior_knowledge: optional(values.priorKnowledge),
@@ -157,14 +166,11 @@ export function NewPlanPage() {
 
   return (
     <div>
-      <Link
-        to={`/subjects/${subjectId}`}
-        className="hover:text-brand-600 text-xs text-neutral-500 hover:underline"
-      >
-        ← {subject?.name ?? 'Subject'}
-      </Link>
+      <BackLink to={`/subjects/${subjectId}`}>{subject?.name ?? t('subjects.one')}</BackLink>
 
-      <h1 className="mt-1 text-2xl font-bold tracking-tight text-neutral-900">Create Plan</h1>
+      <h1 className="mt-4 text-2xl font-bold tracking-tight text-neutral-900">
+        {t('plans.create')}
+      </h1>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
         <form
@@ -173,15 +179,15 @@ export function NewPlanPage() {
           noValidate
         >
           <fieldset className="flex flex-col gap-4 border-0 p-0">
-            <legend className="mb-1 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
-              Schedule
+            <legend className="mb-1 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+              {t('plans.schedule')}
             </legend>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <DatePicker label="Start date:" required {...form.choice('startsAt')} />
+              <DatePicker label={t('plans.startDateLabel')} required {...form.choice('startsAt')} />
 
               <DatePicker
-                label="End date:"
+                label={t('plans.endDateLabel')}
                 required
                 // Nothing before the start is selectable, so the commonest
                 // mistake cannot be made rather than being reported after.
@@ -190,7 +196,7 @@ export function NewPlanPage() {
               />
 
               <NumberInput
-                label="Class duration:"
+                label={t('plans.classDurationLabel')}
                 required
                 suffix="minutes"
                 placeholder="50"
@@ -200,7 +206,7 @@ export function NewPlanPage() {
               />
 
               <NumberInput
-                label="Classes per week:"
+                label={t('plans.classesPerWeekLabel')}
                 required
                 placeholder="2"
                 min={LIMITS.classesPerWeek.min}
@@ -211,57 +217,62 @@ export function NewPlanPage() {
           </fieldset>
 
           <fieldset className="flex flex-col gap-4 border-0 p-0">
-            <legend className="mb-1 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
-              What the plan should be
+            <legend className="mb-1 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+              {t('plans.whatItShouldBe')}
             </legend>
             <p className="-mt-1 text-xs text-neutral-500">
-              Optional, and all of it is handed to the AI. The more you say here, the less
-              you have to fix afterwards.
+              {t('plans.whatItShouldBeHint')}
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Select
-                label="Level:"
-                placeholder="No preference"
+                label={t('plans.levelLabel')}
+                placeholder={t('plans.noPreference')}
                 options={PLAN_LEVELS}
                 {...form.choice('level')}
               />
 
+              <Select
+                label={t('plans.languageLabel')}
+                options={PLAN_LANGUAGES}
+                {...form.choice('language')}
+              />
+
               <Input
-                label="Who is the class:"
-                placeholder="E.g.: 9th grade, second-year undergraduates"
+                label={t('plans.audienceLabel')}
+                placeholder={t('plans.audienceExample')}
                 maxLength={LIMITS.audience.max}
                 {...form.field('audience')}
               />
             </div>
 
             <Textarea
-              label="Learning objectives:"
-              placeholder="E.g.: by the end, students should be able to solve quadratic equations and interpret their graphs"
+              label={t('plans.objectivesLabel')}
+              placeholder={t('plans.objectivesExample')}
               rows={3}
               maxLength={LIMITS.objectives.max}
               {...form.field('objectives')}
             />
 
             <Textarea
-              label="What the class already knows:"
-              placeholder="E.g.: arithmetic and first-degree equations. The AI is told not to re-teach it"
+              label={t('plans.priorKnowledgeLabel')}
+              placeholder={t('plans.priorKnowledgeExample')}
               rows={2}
               maxLength={LIMITS.priorKnowledge.max}
               {...form.field('priorKnowledge')}
             />
 
             <Textarea
-              label="Resources available:"
-              placeholder="E.g.: classroom with a projector, no lab. Activities are kept to what you have"
+              label={t('plans.resourcesLabel')}
+              placeholder={t('plans.resourcesExample')}
               rows={2}
               maxLength={LIMITS.resources.max}
               {...form.field('resources')}
             />
 
             <Textarea
-              label="Anything else for the AI (optional):"
-              placeholder="E.g.: create a plan about photosynthesis with weekly content, one hands-on activity and a final test"
+              label={t('plans.extraLabel')}
+              placeholder={t('plans.extraExample')}
               rows={4}
               maxLength={LIMITS.aiInput.max}
               {...form.field('input')}
@@ -269,32 +280,31 @@ export function NewPlanPage() {
           </fieldset>
 
           <fieldset className="flex flex-col gap-4 border-0 p-0">
-            <legend className="mb-1 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
-              What the plan should contain
+            <legend className="mb-1 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+              {t('plans.whatItShouldContain')}
             </legend>
             <p className="-mt-1 text-xs text-neutral-500">
-              Leave a number blank and the AI decides how many. Type 0 and it writes
-              none of that kind.
+              {t('plans.whatItShouldContainHint')}
             </p>
 
             <div className="grid gap-4 sm:grid-cols-3">
               <NumberInput
-                label="Activities:"
-                placeholder="AI decides"
+                label={t('plans.activitiesLabel')}
+                placeholder={t('plans.aiDecides')}
                 min={0}
                 max={LIMITS.itemsPerKind.max}
                 {...form.field('activityCount')}
               />
               <NumberInput
-                label="Exams:"
-                placeholder="AI decides"
+                label={t('plans.examsLabel')}
+                placeholder={t('plans.aiDecides')}
                 min={0}
                 max={LIMITS.itemsPerKind.max}
                 {...form.field('examCount')}
               />
               <NumberInput
-                label="Assignments:"
-                placeholder="AI decides"
+                label={t('plans.assignmentsLabel')}
+                placeholder={t('plans.aiDecides')}
                 min={0}
                 max={LIMITS.itemsPerKind.max}
                 {...form.field('assignmentCount')}
@@ -302,7 +312,7 @@ export function NewPlanPage() {
             </div>
 
             <CheckboxGroup
-              label="Kinds of item the plan may use:"
+              label={t('plans.itemKindsLabel')}
               options={ITEM_KINDS}
               selected={itemKinds}
               onChange={setItemKinds}
@@ -312,13 +322,11 @@ export function NewPlanPage() {
           </fieldset>
 
           <fieldset className="flex flex-col gap-4 border-0 p-0">
-            <legend className="mb-1 text-xs font-semibold tracking-wide text-neutral-400 uppercase">
-              Material the AI should read
+            <legend className="mb-1 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+              {t('plans.materialToRead')}
             </legend>
             <p className="-mt-1 text-xs text-neutral-500">
-              Pick from what is already attached to this subject, or upload something
-              new. Picking narrows the AI to those files; picking nothing leaves it free
-              to draw on any material you have.
+              {t('plans.materialToReadHint')}
             </p>
 
             <DocumentPicker
@@ -345,9 +353,7 @@ export function NewPlanPage() {
           <div className="flex flex-col items-end gap-2">
             {uploading && (
               <p role="status" className="text-xs text-neutral-500">
-                Waiting for the upload to finish. A file that is still on its way is
-                not attached to the subject yet, so the plan could not be told to use
-                it.
+                {t('plans.uploadPending')}
               </p>
             )}
 
@@ -357,14 +363,14 @@ export function NewPlanPage() {
               disabled={Boolean(kindsError) || uploading}
               className="px-6"
             >
-              Create Plan
+              {t('plans.create')}
             </Button>
           </div>
         </form>
 
         {/* Preview: how the plan will appear in "My Study Plans" */}
         <aside>
-          <p className="mb-2 text-xs font-medium text-neutral-500">Preview</p>
+          <p className="mb-2 text-xs font-medium text-neutral-500">{t('common.preview')}</p>
           <PlanCard
             plan={{
               id: 'preview',

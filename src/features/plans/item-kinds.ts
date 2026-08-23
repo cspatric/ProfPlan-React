@@ -3,21 +3,20 @@
  *
  * Mirrors `generation/domain/item_kinds.py`, values included: the backend
  * validates against exactly these strings, so a label typed differently here
- * would be rejected on the way in. They are Portuguese because the stored
- * metadata of every plan already generated uses them.
+ * would be rejected on the way in.
  */
 export type ItemKind =
-  | 'conteudo'
-  | 'leitura'
-  | 'exercicios'
-  | 'atividade'
-  | 'laboratorio'
-  | 'projeto'
-  | 'seminario'
-  | 'trabalho'
+  | 'content'
+  | 'reading'
+  | 'exercises'
+  | 'activity'
+  | 'lab'
+  | 'project'
+  | 'seminar'
+  | 'assignment'
   | 'quiz'
-  | 'prova'
-  | 'bibliografia'
+  | 'exam'
+  | 'bibliography'
 
 export type ItemKindOption = {
   value: ItemKind
@@ -29,32 +28,32 @@ export type ItemKindOption = {
 
 export const ITEM_KINDS: ItemKindOption[] = [
   {
-    value: 'conteudo',
+    value: 'content',
     label: 'Lesson content',
     hint: 'The material to teach in class',
     graded: false,
   },
-  { value: 'leitura', label: 'Reading', hint: 'Text to read before or after', graded: false },
+  { value: 'reading', label: 'Reading', hint: 'Text to read before or after', graded: false },
   {
-    value: 'exercicios',
+    value: 'exercises',
     label: 'Exercise list',
     hint: 'Practice questions with answers',
     graded: false,
   },
   {
-    value: 'atividade',
+    value: 'activity',
     label: 'Activity',
     hint: 'Something the class does in the lesson',
     graded: false,
   },
-  { value: 'laboratorio', label: 'Lab', hint: 'Hands-on, needs equipment', graded: false },
-  { value: 'projeto', label: 'Project', hint: 'Longer piece of work, marked', graded: true },
-  { value: 'seminario', label: 'Seminar', hint: 'Student presentation, marked', graded: true },
-  { value: 'trabalho', label: 'Assignment', hint: 'Handed in and marked', graded: true },
+  { value: 'lab', label: 'Lab', hint: 'Hands-on, needs equipment', graded: false },
+  { value: 'project', label: 'Project', hint: 'Longer piece of work, marked', graded: true },
+  { value: 'seminar', label: 'Seminar', hint: 'Student presentation, marked', graded: true },
+  { value: 'assignment', label: 'Assignment', hint: 'Handed in and marked', graded: true },
   { value: 'quiz', label: 'Quiz', hint: 'Short assessment', graded: true },
-  { value: 'prova', label: 'Exam', hint: 'Full written assessment', graded: true },
+  { value: 'exam', label: 'Exam', hint: 'Full written assessment', graded: true },
   {
-    value: 'bibliografia',
+    value: 'bibliography',
     label: 'Bibliography',
     hint: 'Sources for the module',
     graded: false,
@@ -69,7 +68,7 @@ export const ITEM_KINDS: ItemKindOption[] = [
  * place instead of being spelled out at each site.
  */
 export const COUNTED_KINDS = {
-  activityCount: 'atividade',
-  examCount: 'prova',
-  assignmentCount: 'trabalho',
+  activityCount: 'activity',
+  examCount: 'exam',
+  assignmentCount: 'assignment',
 } as const satisfies Record<string, ItemKind>
