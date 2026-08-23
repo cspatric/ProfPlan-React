@@ -18,7 +18,7 @@ export const LIMITS = {
   planDays: { max: 1095 },
   aiInput: { max: 4000 },
   /** Per kind, matching MAX_ITEMS_OF_A_KIND on the backend. */
-  itemsPerKind: { max: 50 },
+  itemsPerKind: { max: 15 },
   subjectName: { max: 255 },
   documentTitle: { max: 255 },
   description: { max: 2000 },
@@ -31,23 +31,48 @@ export const LIMITS = {
   name: { max: 255 },
 } as const
 
-/** A rule returns a message when the value is wrong, or null when it is fine. */
-export type Rule = (value: string) => string | null
+/**
+ * What is wrong with a value: a translation key and its parameters, never a
+ * sentence.
+ *
+ * A rule is a check and it has no business knowing which language the person
+ * reading it speaks — the same reason the backend answers with an error `code`
+ * rather than an English sentence. `useForm` is the single place that turns a
+ * violation into words, so adding a language is a locale file and not a pass
+ * over every rule here.
+ *
+ * `params.field` is itself a key (`fields.email`), resolved before it is
+ * interpolated, so the field's name arrives already translated inside the
+ * sentence rather than as English inside a Portuguese one.
+ */
+export type Violation = {
+  key: string
+  params?: Record<string, string | number>
+}
+
+/** A rule returns a violation when the value is wrong, or null when it is fine. */
+export type Rule = (value: string) => Violation | null
 
 const isBlank = (value: string) => value.trim() === ''
 
-export function required(label = 'This field'): Rule {
-  return (value) => (isBlank(value) ? `${label} is required` : null)
+/** Used when a rule is not told which field it guards. */
+const GENERIC_FIELD = 'fields.generic'
+
+export function required(field = GENERIC_FIELD): Rule {
+  return (value): Violation | null =>
+    isBlank(value) ? { key: 'validation.required', params: { field } } : null
 }
 
-export function maxLength(max: number, label = 'This field'): Rule {
-  return (value) =>
-    value.trim().length > max ? `${label} must be at most ${max} characters` : null
+export function maxLength(max: number, field = GENERIC_FIELD): Rule {
+  return (value): Violation | null =>
+    value.trim().length > max
+      ? { key: 'validation.maxLength', params: { field, max } }
+      : null
 }
 
-export function minLength(min: number, label = 'This field'): Rule {
-  return (value) =>
-    value.length < min ? `${label} must be at least ${min} characters` : null
+export function minLength(min: number, field = GENERIC_FIELD): Rule {
+  return (value): Violation | null =>
+    value.length < min ? { key: 'validation.minLength', params: { field, min } } : null
 }
 
 /**
@@ -55,29 +80,31 @@ export function minLength(min: number, label = 'This field'): Rule {
  * client-side pattern mostly rejects addresses that actually work.
  */
 export const email: Rule = (value) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? null : 'Enter a valid email address'
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? null : { key: 'validation.email' }
 
 /** Whole number inside a range. Emptiness is `required`'s job, not this one's. */
-export function integerInRange(min: number, max: number, label = 'This field'): Rule {
-  return (value) => {
+export function integerInRange(min: number, max: number, field = GENERIC_FIELD): Rule {
+  return (value): Violation | null => {
     if (isBlank(value)) return null
-    if (!/^-?\d+$/.test(value.trim())) return `${label} must be a whole number`
+    if (!/^-?\d+$/.test(value.trim())) {
+      return { key: 'validation.wholeNumber', params: { field } }
+    }
     const parsed = Number(value)
-    if (parsed < min) return `${label} must be at least ${min}`
-    if (parsed > max) return `${label} must be at most ${max}`
+    if (parsed < min) return { key: 'validation.atLeast', params: { field, min } }
+    if (parsed > max) return { key: 'validation.atMost', params: { field, max } }
     return null
   }
 }
 
 export const isoDate: Rule = (value) =>
-  isBlank(value) || /^\d{4}-\d{2}-\d{2}$/.test(value) ? null : 'Enter a valid date'
+  isBlank(value) || /^\d{4}-\d{2}-\d{2}$/.test(value) ? null : { key: 'validation.date' }
 
 /** Runs rules in order and stops at the first complaint. */
 export function all(...rules: Rule[]): Rule {
   return (value) => {
     for (const rule of rules) {
-      const error = rule(value)
-      if (error) return error
+      const violation = rule(value)
+      if (violation) return violation
     }
     return null
   }
@@ -94,12 +121,12 @@ function daysBetween(startIso: string, endIso: string): number {
  * The plan's period: the one rule that needs two fields at once, and therefore
  * cannot live on either of them alone.
  */
-export function validatePeriod(startsAt: string, endsAt: string): string | null {
+export function validatePeriod(startsAt: string, endsAt: string): Violation | null {
   if (isBlank(startsAt) || isBlank(endsAt)) return null
   const span = daysBetween(startsAt, endsAt)
-  if (span < 0) return 'The end date must not be before the start date'
+  if (span < 0) return { key: 'validation.endBeforeStart' }
   if (span > LIMITS.planDays.max) {
-    return `The period must not be longer than ${LIMITS.planDays.max} days`
+    return { key: 'validation.periodTooLong', params: { max: LIMITS.planDays.max } }
   }
   return null
 }

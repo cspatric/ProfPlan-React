@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -8,18 +9,19 @@ import { useForm } from '@/lib/useForm'
 import { LIMITS, all, email, maxLength, minLength, required } from '@/lib/validation'
 
 const RULES = {
-  name: all(required('Your name'), maxLength(LIMITS.name.max, 'Your name')),
-  email: all(required('The email'), email),
+  name: all(required('fields.name'), maxLength(LIMITS.name.max, 'fields.name')),
+  email: all(required('fields.email'), email),
   password: all(
-    required('The password'),
-    minLength(LIMITS.password.min, 'The password'),
-    maxLength(LIMITS.password.max, 'The password'),
+    required('fields.password'),
+    minLength(LIMITS.password.min, 'fields.password'),
+    maxLength(LIMITS.password.max, 'fields.password'),
   ),
-  confirmation: required('The confirmation'),
+  confirmation: required('fields.confirmation'),
 }
 
 export function RegisterPage() {
   const { register } = useAuth()
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
   const form = useForm({
@@ -28,7 +30,7 @@ export function RegisterPage() {
     // Two fields, so it cannot live in either one's rules.
     validateAll: (values) =>
       values.confirmation && values.confirmation !== values.password
-        ? { confirmation: 'The passwords do not match' }
+        ? { confirmation: { key: 'validation.passwordsDoNotMatch' } }
         : {},
     onSubmit: async (values) => {
       await register({
@@ -43,13 +45,13 @@ export function RegisterPage() {
   return (
     <>
       <header className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-neutral-600">Welcome</h1>
-        <p className="mt-1 text-sm text-neutral-500">Create your account</p>
+        <h1 className="text-3xl font-bold text-neutral-600">{t('auth.welcome')}</h1>
+        <p className="mt-1 text-sm text-neutral-500">{t('auth.createYourAccount')}</p>
       </header>
 
       <form onSubmit={form.handleSubmit} className="flex flex-col gap-4" noValidate>
         <Input
-          label="Name:"
+          label={t('auth.nameLabel')}
           autoComplete="name"
           required
           maxLength={LIMITS.name.max}
@@ -57,7 +59,7 @@ export function RegisterPage() {
         />
 
         <Input
-          label="Email:"
+          label={t('auth.emailLabel')}
           type="email"
           autoComplete="email"
           required
@@ -65,7 +67,7 @@ export function RegisterPage() {
         />
 
         <Input
-          label="Password:"
+          label={t('auth.passwordLabel')}
           type="password"
           autoComplete="new-password"
           required
@@ -74,7 +76,7 @@ export function RegisterPage() {
         />
 
         <Input
-          label="Confirm password:"
+          label={t('auth.confirmLabel')}
           type="password"
           autoComplete="new-password"
           required
@@ -96,11 +98,11 @@ export function RegisterPage() {
         )}
 
         <Button type="submit" loading={form.submitting} className="mt-2 w-full py-3">
-          Create Account
+          {t('auth.createAccount')}
         </Button>
       </form>
 
-      <GoogleSignInButton label="Sign up with Google" />
+      <GoogleSignInButton label={t('auth.signUpWithGoogle')} />
     </>
   )
 }

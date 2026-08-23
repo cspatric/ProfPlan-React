@@ -1,4 +1,15 @@
 import { describe, expect, it } from 'vitest'
+
+/**
+ * These assert the violation a rule returns — its key and its parameters — and
+ * not the sentence a reader sees. That is the point of the refactor: a rule is
+ * a check, the wording is a locale file, and a test that asserted the wording
+ * would fail on a copy edit that broke nothing.
+ *
+ * The sentences themselves are covered where they are produced, in
+ * `useForm.test.ts`, which initialises i18n with the real `en.json` and so also
+ * proves every key below exists.
+ */
 import {
   LIMITS,
   all,
@@ -15,7 +26,10 @@ describe('required', () => {
   it('rejects a field of spaces, not just an empty one', () => {
     // Trimming matters: the backend trims too, so a field of spaces is empty
     // there and would come back as a 422 the person never saw coming.
-    expect(required('The name')('   ')).toBe('The name is required')
+    expect(required('fields.name')('   ')).toEqual({
+      key: 'validation.required',
+      params: { field: 'fields.name' },
+    })
   })
 
   it('accepts anything with a character in it', () => {
@@ -29,9 +43,10 @@ describe('maxLength', () => {
   })
 
   it('quotes the limit, so the message says what to do', () => {
-    expect(maxLength(3, 'The title')('abcd')).toBe(
-      'The title must be at most 3 characters',
-    )
+    expect(maxLength(3, 'fields.title')('abcd')).toEqual({
+      key: 'validation.maxLength',
+      params: { field: 'fields.title', max: 3 },
+    })
   })
 })
 
@@ -49,13 +64,13 @@ describe('email', () => {
   it.each(['no-at-sign', 'two@@at.com', 'no@domain', 'spaced out@mail.com'])(
     'rejects %s',
     (value) => {
-      expect(email(value)).toBe('Enter a valid email address')
+      expect(email(value)).toEqual({ key: 'validation.email' })
     },
   )
 })
 
 describe('integerInRange', () => {
-  const duration = integerInRange(5, 600, 'The class duration')
+  const duration = integerInRange(5, 600, 'fields.classDuration')
 
   it('leaves emptiness to `required`', () => {
     // Two rules reporting the same problem produce two messages for one field.
@@ -63,13 +78,23 @@ describe('integerInRange', () => {
   })
 
   it('rejects what is not a whole number', () => {
-    expect(duration('50.5')).toBe('The class duration must be a whole number')
-    expect(duration('abc')).toBe('The class duration must be a whole number')
+    const wholeNumber = {
+      key: 'validation.wholeNumber',
+      params: { field: 'fields.classDuration' },
+    }
+    expect(duration('50.5')).toEqual(wholeNumber)
+    expect(duration('abc')).toEqual(wholeNumber)
   })
 
   it('reports which end of the range was missed', () => {
-    expect(duration('4')).toBe('The class duration must be at least 5')
-    expect(duration('601')).toBe('The class duration must be at most 600')
+    expect(duration('4')).toEqual({
+      key: 'validation.atLeast',
+      params: { field: 'fields.classDuration', min: 5 },
+    })
+    expect(duration('601')).toEqual({
+      key: 'validation.atMost',
+      params: { field: 'fields.classDuration', max: 600 },
+    })
   })
 
   it('accepts both ends', () => {
@@ -83,16 +108,19 @@ describe('isoDate', () => {
     expect(isoDate('2026-08-14')).toBeNull()
     // The backend sends datetimes and the app compares plain days; a datetime
     // reaching a date field is the bug that made every item unscheduled.
-    expect(isoDate('2026-08-14T00:00:00')).toBe('Enter a valid date')
+    expect(isoDate('2026-08-14T00:00:00')).toEqual({ key: 'validation.date' })
   })
 })
 
 describe('all', () => {
   it('stops at the first complaint', () => {
-    const rule = all(required('The email'), email)
+    const rule = all(required('fields.email'), email)
 
-    expect(rule('')).toBe('The email is required')
-    expect(rule('nope')).toBe('Enter a valid email address')
+    expect(rule('')).toEqual({
+      key: 'validation.required',
+      params: { field: 'fields.email' },
+    })
+    expect(rule('nope')).toEqual({ key: 'validation.email' })
   })
 })
 
@@ -107,15 +135,16 @@ describe('validatePeriod', () => {
   })
 
   it('rejects an end before the start', () => {
-    expect(validatePeriod('2026-08-08', '2026-08-01')).toBe(
-      'The end date must not be before the start date',
-    )
+    expect(validatePeriod('2026-08-08', '2026-08-01')).toEqual({
+      key: 'validation.endBeforeStart',
+    })
   })
 
   it('rejects a period longer than the backend allows', () => {
-    expect(validatePeriod('2026-01-01', '2030-01-01')).toBe(
-      `The period must not be longer than ${LIMITS.planDays.max} days`,
-    )
+    expect(validatePeriod('2026-01-01', '2030-01-01')).toEqual({
+      key: 'validation.periodTooLong',
+      params: { max: LIMITS.planDays.max },
+    })
   })
 
   // The day count is not exported, so it is pinned where it decides something:
@@ -128,8 +157,9 @@ describe('validatePeriod', () => {
         .slice(0, 10)
 
     expect(validatePeriod('2026-01-01', day(LIMITS.planDays.max))).toBeNull()
-    expect(validatePeriod('2026-01-01', day(LIMITS.planDays.max + 1))).toBe(
-      `The period must not be longer than ${LIMITS.planDays.max} days`,
-    )
+    expect(validatePeriod('2026-01-01', day(LIMITS.planDays.max + 1))).toEqual({
+      key: 'validation.periodTooLong',
+      params: { max: LIMITS.planDays.max },
+    })
   })
 })

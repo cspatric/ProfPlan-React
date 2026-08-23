@@ -52,17 +52,28 @@ function refreshSession(): Promise<boolean> {
 
 export class HttpError extends Error {
   readonly status: number
+  /**
+   * The backend's stable identifier for this failure, when it sent one.
+   *
+   * This is what gets shown to a person, translated. `message` is the
+   * backend's English sentence and stays as the fallback: a code the interface
+   * has not been taught yet still has to say something, and an English sentence
+   * beats a raw identifier on the screen.
+   */
+  readonly code?: string
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message)
     this.name = 'HttpError'
     this.status = status
+    this.code = code
   }
 }
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
-    throw new HttpError(response.status, await extractErrorMessage(response))
+    const { message, code } = await extractError(response)
+    throw new HttpError(response.status, message, code)
   }
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
@@ -144,20 +155,29 @@ type ErrorBody = {
   // a list of items { msg, loc, ... }.
   detail?: string | Array<{ msg?: string }>
   message?: string
+  /** Stable identifier, on the app's own errors. Absent on FastAPI's own. */
+  code?: string
 }
 
-async function extractErrorMessage(response: Response): Promise<string> {
+async function extractError(
+  response: Response,
+): Promise<{ message: string; code?: string }> {
   try {
     const data = (await response.json()) as ErrorBody
+    const code = typeof data.code === 'string' ? data.code : undefined
 
-    if (typeof data.detail === 'string') return data.detail
+    if (typeof data.detail === 'string') return { message: data.detail, code }
     if (Array.isArray(data.detail)) {
       const msg = data.detail.map((d) => d.msg).filter(Boolean).join('; ')
-      if (msg) return msg
+      // A 422 from FastAPI's own validation names the field that is wrong, and
+      // that sentence is more use than any code could be, so it is not
+      // replaced by one.
+      if (msg) return { message: msg, code }
     }
-    if (data.message) return data.message
+    if (data.message) return { message: data.message, code }
+    return { message: `Error ${response.status}`, code }
   } catch {
-    // empty or non-JSON body: fall through to the fallback below
+    // Empty or non-JSON body — a proxy error page, or a dropped connection.
+    return { message: `Error ${response.status}` }
   }
-  return `Error ${response.status}`
 }

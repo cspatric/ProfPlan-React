@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -9,11 +10,11 @@ import { LIMITS, all, maxLength, minLength, required } from '@/lib/validation'
 
 const RULES = {
   password: all(
-    required('The password'),
-    minLength(LIMITS.password.min, 'The password'),
-    maxLength(LIMITS.password.max, 'The password'),
+    required('fields.password'),
+    minLength(LIMITS.password.min, 'fields.password'),
+    maxLength(LIMITS.password.max, 'fields.password'),
   ),
-  confirmation: required('The confirmation'),
+  confirmation: required('fields.confirmation'),
 }
 
 /**
@@ -28,12 +29,13 @@ export function ResetPasswordPage() {
   const token = params.get('token') ?? ''
   const [done, setDone] = useState(false)
 
+  const { t } = useTranslation()
   const form = useForm({
     initial: { password: '', confirmation: '' },
     rules: RULES,
     validateAll: (values) =>
       values.confirmation && values.confirmation !== values.password
-        ? { confirmation: 'The passwords do not match' }
+        ? { confirmation: { key: 'validation.passwordsDoNotMatch' } }
         : {},
     onSubmit: async (values) => {
       await authApi.confirmPasswordReset(token, values.password)
@@ -47,17 +49,16 @@ export function ResetPasswordPage() {
     return (
       <>
         <header className="mb-6 text-center">
-          <h1 className="text-3xl font-bold text-neutral-600">Link incomplete</h1>
+          <h1 className="text-3xl font-bold text-neutral-600">{t('auth.linkIncomplete')}</h1>
         </header>
         <p className="text-center text-sm text-neutral-500">
-          This page needs the link from the email, which carries the token that
-          authorises the change. Ask for a new one and open it directly.
+          {t('auth.linkIncompleteHintFull')}
         </p>
         <Link
           to="/forgot-password"
           className="text-brand-600 mt-6 block text-center text-sm font-medium hover:underline"
         >
-          Ask for a new link
+          {t('auth.askNewLink')}
         </Link>
       </>
     )
@@ -67,11 +68,10 @@ export function ResetPasswordPage() {
     return (
       <>
         <header className="mb-6 text-center">
-          <h1 className="text-3xl font-bold text-neutral-600">Password changed</h1>
+          <h1 className="text-3xl font-bold text-neutral-600">{t('auth.passwordChanged')}</h1>
         </header>
         <p role="status" className="text-center text-sm text-neutral-500">
-          Every session was signed out, including this browser. Taking you to the login
-          screen.
+          {t('auth.passwordChangedHintFull')}
         </p>
       </>
     )
@@ -80,12 +80,12 @@ export function ResetPasswordPage() {
   return (
     <>
       <header className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-neutral-600">Choose a new password</h1>
+        <h1 className="text-3xl font-bold text-neutral-600">{t('auth.chooseNewPassword')}</h1>
       </header>
 
       <form onSubmit={form.handleSubmit} className="flex flex-col gap-4" noValidate>
         <Input
-          label="New password:"
+          label={t('auth.newPasswordLabel')}
           type="password"
           autoComplete="new-password"
           required
@@ -94,7 +94,7 @@ export function ResetPasswordPage() {
         />
 
         <Input
-          label="Confirm password:"
+          label={t('auth.confirmLabel')}
           type="password"
           autoComplete="new-password"
           required
@@ -114,7 +114,7 @@ export function ResetPasswordPage() {
         )}
 
         <Button type="submit" loading={form.submitting} className="mt-2 w-full py-3">
-          Change password
+          {t('auth.changePassword')}
         </Button>
       </form>
     </>

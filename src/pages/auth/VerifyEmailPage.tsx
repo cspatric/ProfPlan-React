@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { authApi } from '@/features/auth/api'
 import { errorMessage } from '@/lib/error-message'
 
@@ -13,6 +14,7 @@ type State = 'working' | 'done' | 'failed'
  */
 export function VerifyEmailPage() {
   const [params] = useSearchParams()
+  const { t } = useTranslation()
   const token = params.get('token') ?? ''
   const [state, setState] = useState<State>(token ? 'working' : 'failed')
   const [error, setError] = useState<string | null>(
@@ -41,10 +43,10 @@ export function VerifyEmailPage() {
       <header className="mb-6 text-center">
         <h1 className="text-3xl font-bold text-neutral-600">
           {state === 'working'
-            ? 'Verifying'
+            ? t('auth.verifying')
             : state === 'done'
-              ? 'Email verified'
-              : 'Could not verify'}
+              ? t('auth.emailVerified')
+              : t('auth.couldNotVerify')}
         </h1>
       </header>
 
@@ -55,14 +57,14 @@ export function VerifyEmailPage() {
             className="border-brand-200 border-t-brand-500 size-7 animate-spin rounded-full border-2"
           />
           <p role="status" className="text-sm text-neutral-500">
-            Checking the link.
+            {t('auth.checkingLink')}
           </p>
         </div>
       )}
 
       {state === 'done' && (
         <p className="text-center text-sm text-neutral-500">
-          Your address is confirmed. You can sign in.
+          {t('auth.emailConfirmed')}
         </p>
       )}
 
@@ -77,7 +79,7 @@ export function VerifyEmailPage() {
         to="/login"
         className="text-brand-600 mt-6 block text-center text-sm font-medium hover:underline"
       >
-        Go to login
+        {t('auth.goToLogin')}
       </Link>
     </>
   )

@@ -1,16 +1,23 @@
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
 import { errorMessage } from '@/lib/error-message'
+import { useViolationText } from '@/lib/useViolationText'
+import type { Rule, Violation } from '@/lib/validation'
 
 type Values = Record<string, string>
+
+/** What a field is complaining about, before it is put into words. */
+type Violations<T> = Partial<Record<keyof T, Violation>>
+
+/** The same, in the reader's language, which is what an input renders. */
 type Errors<T> = Partial<Record<keyof T, string>>
 
 type UseFormOptions<T extends Values> = {
   initial: T
   /** Per-field rules. Cross-field checks go in `validateAll`. */
-  rules?: { [K in keyof T]?: (value: string) => string | null }
+  rules?: { [K in keyof T]?: Rule }
   /** Runs after the per-field rules, for anything that needs several fields. */
-  validateAll?: (values: T) => Errors<T>
+  validateAll?: (values: T) => Violations<T>
   onSubmit: (values: T) => Promise<void> | void
 }
 
@@ -26,6 +33,12 @@ type UseFormOptions<T extends Values> = {
  *
  * The submit error (a failed request) is kept apart from field errors: it
  * belongs to the form, not to any one input.
+ *
+ * Rules answer with a violation — a key and its parameters — and this is the
+ * only place that turns one into a sentence. Keeping the translation here
+ * rather than in `validation.ts` is what lets the rules stay language-agnostic,
+ * and keeping it out of the inputs is what stops every one of them needing the
+ * hook. What an input receives is still a plain string.
  */
 export function useForm<T extends Values>({
   initial,
@@ -33,8 +46,9 @@ export function useForm<T extends Values>({
   validateAll,
   onSubmit,
 }: UseFormOptions<T>) {
+  const say = useViolationText()
   const [values, setValues] = useState<T>(initial)
-  const [errors, setErrors] = useState<Errors<T>>({})
+  const [violations, setViolations] = useState<Violations<T>>({})
   const [touched, setTouched] = useState<Partial<Record<keyof T, boolean>>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -44,17 +58,24 @@ export function useForm<T extends Values>({
     [rules],
   )
 
+  const errors: Errors<T> = Object.fromEntries(
+    Object.entries(violations).map(([field, violation]) => [
+      field,
+      say(violation as Violation),
+    ]),
+  ) as Errors<T>
+
   const setField = useCallback(
     (field: keyof T, value: string) => {
       setValues((current) => ({ ...current, [field]: value }))
       // Only re-check what is already complaining: checking a pristine field
       // on every keystroke is how forms end up shouting at people mid-word.
-      setErrors((current) => {
+      setViolations((current) => {
         if (!current[field]) return current
         const error = runField(field, value)
         if (error) return { ...current, [field]: error }
         const { [field]: _removed, ...rest } = current
-        return rest as Errors<T>
+        return rest as Violations<T>
       })
     },
     [runField],
@@ -64,10 +85,10 @@ export function useForm<T extends Values>({
     (field: keyof T) => {
       setTouched((current) => ({ ...current, [field]: true }))
       const error = runField(field, values[field])
-      setErrors((current) => {
+      setViolations((current) => {
         if (error) return { ...current, [field]: error }
         const { [field]: _removed, ...rest } = current
-        return rest as Errors<T>
+        return rest as Violations<T>
       })
     },
     [runField, values],
@@ -84,17 +105,17 @@ export function useForm<T extends Values>({
       setValues((current) => ({ ...current, [field]: value }))
       setTouched((current) => ({ ...current, [field]: true }))
       const error = runField(field, value)
-      setErrors((current) => {
+      setViolations((current) => {
         if (error) return { ...current, [field]: error }
         const { [field]: _removed, ...rest } = current
-        return rest as Errors<T>
+        return rest as Violations<T>
       })
     },
     [runField],
   )
 
-  function validate(): Errors<T> {
-    const found: Errors<T> = {}
+  function validate(): Violations<T> {
+    const found: Violations<T> = {}
     for (const field of Object.keys(values) as (keyof T)[]) {
       const error = runField(field, values[field])
       if (error) found[field] = error
@@ -108,7 +129,7 @@ export function useForm<T extends Values>({
 
     const found = validate()
     if (Object.keys(found).length > 0) {
-      setErrors(found)
+      setViolations(found)
       setTouched(
         Object.fromEntries(Object.keys(values).map((k) => [k, true])) as Partial<
           Record<keyof T, boolean>

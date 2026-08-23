@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -7,7 +8,7 @@ import { authApi } from '@/features/auth/api'
 import { useForm } from '@/lib/useForm'
 import { all, email, required } from '@/lib/validation'
 
-const RULES = { email: all(required('The email'), email) }
+const RULES = { email: all(required('fields.email'), email) }
 
 /**
  * Asks for a reset link.
@@ -20,6 +21,7 @@ const RULES = { email: all(required('The email'), email) }
 export function ForgotPasswordPage() {
   const [sent, setSent] = useState(false)
 
+  const { t } = useTranslation()
   const form = useForm({
     initial: { email: '' },
     rules: RULES,
@@ -33,19 +35,18 @@ export function ForgotPasswordPage() {
     return (
       <>
         <header className="mb-6 text-center">
-          <h1 className="text-3xl font-bold text-neutral-600">Check your email</h1>
+          <h1 className="text-3xl font-bold text-neutral-600">{t('auth.checkEmail')}</h1>
         </header>
 
         <p className="text-center text-sm text-neutral-500">
-          If that address has an account, a link to choose a new password is on its way.
-          It works once, and only for a short while.
+          {t('auth.checkEmailHintFull')}
         </p>
 
         <Link
           to="/login"
           className="text-brand-600 mt-6 block text-center text-sm font-medium hover:underline"
         >
-          Back to login
+          {t('auth.backToLogin')}
         </Link>
       </>
     )
@@ -54,15 +55,13 @@ export function ForgotPasswordPage() {
   return (
     <>
       <header className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-neutral-600">Forgot password</h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          We send a link to choose a new one
-        </p>
+        <h1 className="text-3xl font-bold text-neutral-600">{t('auth.forgotTitle')}</h1>
+        <p className="mt-1 text-sm text-neutral-500">{t('auth.forgotHint')}</p>
       </header>
 
       <form onSubmit={form.handleSubmit} className="flex flex-col gap-4" noValidate>
         <Input
-          label="Email:"
+          label={t('auth.emailLabel')}
           type="email"
           autoComplete="email"
           required
@@ -74,7 +73,7 @@ export function ForgotPasswordPage() {
         )}
 
         <Button type="submit" loading={form.submitting} className="mt-2 w-full py-3">
-          Send the link
+          {t('auth.sendTheLink')}
         </Button>
       </form>
 
@@ -82,7 +81,7 @@ export function ForgotPasswordPage() {
         to="/login"
         className="text-brand-600 mt-6 block text-center text-sm font-medium hover:underline"
       >
-        Back to login
+        {t('auth.backToLogin')}
       </Link>
     </>
   )

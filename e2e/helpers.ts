@@ -6,7 +6,8 @@ export function anAccount() {
   return {
     name: 'Teacher',
     email: `teacher-${id}@example.com`,
-    password: 'Senha@12345',
+    // Meets the backend's rule (8+ chars); the value itself is arbitrary.
+    password: 'Str0ng@Pass1',
   }
 }
 
@@ -20,4 +21,17 @@ export async function register(page: Page, account = anAccount()) {
   await page.getByRole('button', { name: 'Create Account' }).click()
   await page.waitForURL(/\/subjects/)
   return account
+}
+
+/**
+ * Sign out through the account menu in the top bar.
+ *
+ * That menu is the only way out of the app now: the Profile page used to carry
+ * a Sign Out button of its own and no longer does, so a spec that clicks there
+ * is testing an affordance that was deliberately removed.
+ */
+export async function signOut(page: Page) {
+  await page.locator('#account-button').click()
+  await page.getByRole('button', { name: /sign out/i }).click()
+  await page.waitForURL(/\/login/)
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { anAccount, register } from './helpers'
+import { anAccount, register, signOut } from './helpers'
 
 test.describe('getting in and out', () => {
   test('a new teacher registers and lands on their subjects', async ({ page }) => {
@@ -17,8 +17,7 @@ test.describe('getting in and out', () => {
     const account = await register(page)
 
     await page.goto('/profile')
-    await page.getByRole('button', { name: 'Sign Out' }).click()
-    await page.waitForURL(/\/login/)
+    await signOut(page)
 
     await page.getByLabel('Email:').fill(account.email)
     await page.getByLabel('Password:').fill(account.password)
@@ -34,8 +33,7 @@ test.describe('getting in and out', () => {
   test('a wrong password says so and does not let anyone in', async ({ page }) => {
     const account = await register(page)
     await page.goto('/profile')
-    await page.getByRole('button', { name: 'Sign Out' }).click()
-    await page.waitForURL(/\/login/)
+    await signOut(page)
 
     await page.getByLabel('Email:').fill(account.email)
     await page.getByLabel('Password:').fill('the-wrong-one')
